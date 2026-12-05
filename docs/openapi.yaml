@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Feria Andina · API MVP
+  version: 0.2.0
+  description: >-
+    Contrato OpenAPI del MVP de Feria Andina (gestión de catálogo, stock,
+    pedidos y ventas por cooperativa). Se va completando en cada iteración del
+    sprint según docs/plan.md.
+servers:
+  - url: http://localhost:3001
+    description: Servidor local de desarrollo
+
+tags:
+  - name: Salud
+    description: Verificación de estado del servicio
+  - name: Auth
+    description: RF1 · Login simple y roles (cooperativa / comprador)
+  - name: Productos
+    description: RF2 · Catálogo y ABM de productos con stock
+  - name: Pedidos
+    description: RF3 y RF4 · Creación, consulta y cambio de estado (recibido → preparado → entregado)
+  - name: Ventas
+    description: RF5 · Resumen de ventas por producto y por mes
+
+paths:
+  /api/health:
+    get:
+      tags: [Salud]
+      summary: Verifica que la API esté activa
+      responses:
+        '200':
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHealth'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Inicia sesión con email y contraseña (RF1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredencialesLogin'
+      responses:
+        '200':
+          description: Sesión iniciada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaLogin'
+        '400':
+          description: Datos faltantes o con formato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Devuelve los datos del usuario autenticado actual (RF1)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Sesión válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaMe'
+        '401':
+          description: Token ausente, inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token de sesión devuelto por POST /api/auth/login (RF1)
+
+  schemas:
+    RespuestaHealth:
+      type: object
+      required: [ok, servicio]
+      properties:
+        ok:
+          type: boolean
+          example: true
+        servicio:
+          type: string
+          example: feria-andina-api
+
+    ErrorApi:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: Credenciales inválidas.
+
+    RolUsuario:
+      type: string
+      enum: [cooperativa, comprador]
+
+    EstadoPedido:
+      type: string
+      enum: [recibido, preparado, entregado]
+
+    CredencialesLogin:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: coop@feriaandina.org
+        password:
+          type: string
+          example: coop1234
+
+    UsuarioAutenticado:
+      type: object
+      required: [id, email, rol, cooperativaId]
+      properties:
+        id:
+          type: integer
+          example: 1
+        email:
+          type: string
+          format: email
+          example: coop@feriaandina.org
+        rol:
+          $ref: '#/components/schemas/RolUsuario'
+        cooperativaId:
+          type: integer
+          nullable: true
+          example: 1
+
+    RespuestaLogin:
+      type: object
+      required: [token, usuario]
+      properties:
+        token:
+          type: string
+        usuario:
+          $ref: '#/components/schemas/UsuarioAutenticado'
+
+    RespuestaMe:
+      type: object
+      required: [usuario]
+      properties:
+        usuario:
+          $ref: '#/components/schemas/UsuarioAutenticado'

@@ -1,0 +1,38 @@
+import express, { type Express, type Request, type Response } from 'express';
+import type { Pool } from 'mysql2/promise';
+import { obtenerSecretoAuth } from './auth/auth.crypto.js';
+import { crearAuthRepositoryMySql } from './auth/auth.repository.js';
+import { crearAuthRouter } from './auth/auth.router.js';
+import type { AuthRepository } from './auth/auth.types.js';
+import { manejarErrores } from './middlewares/error.middleware.js';
+
+export interface RespuestaHealth {
+  ok: boolean;
+  servicio: string;
+}
+
+export interface OpcionesApp {
+  authRepository?: AuthRepository;
+  authSecret?: string;
+}
+
+export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
+  const app = express();
+  app.use(express.json());
+
+  const authRepository = opciones.authRepository ?? crearAuthRepositoryMySql(db);
+  const authSecret = opciones.authSecret ?? obtenerSecretoAuth();
+
+  app.get('/api/health', (_req: Request, res: Response<RespuestaHealth>): void => {
+    res.status(200).json({
+      ok: true,
+      servicio: 'feria-andina-api',
+    });
+  });
+
+  app.use('/api/auth', crearAuthRouter(authRepository, authSecret));
+
+  app.use(manejarErrores);
+
+  return app;
+}

@@ -1,0 +1,101 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../../src/App';
+import { crearStore } from '../../src/store';
+
+describe('RF1 · Pantalla de login', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('muestra alerta si se intenta enviar el formulario vacío', () => {
+    render(
+      <Provider store={crearStore()}>
+        <App />
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Completá tu email y contraseña para ingresar.',
+    );
+  });
+
+  it('inicia sesión correctamente, muestra rol y permite cerrar sesión', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          token: 'token-demo',
+          usuario: {
+            id: 1,
+            email: 'coop@feriaandina.org',
+            rol: 'cooperativa',
+            cooperativaId: 1,
+          },
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
+    );
+
+    render(
+      <Provider store={crearStore()}>
+        <App />
+      </Provider>,
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+      target: { value: 'coop@feriaandina.org' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'coop1234' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'coop@feriaandina.org',
+      );
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('cooperativa');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Ingresar a Feria Andina' }),
+    ).toBeInTheDocument();
+  });
+
+  it('muestra el mensaje de error devuelto por la API con role="alert"', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: 'Credenciales inválidas.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    render(
+      <Provider store={crearStore()}>
+        <App />
+      </Provider>,
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+      target: { value: 'coop@feriaandina.org' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'incorrecta' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Credenciales inválidas.',
+      );
+    });
+  });
+});

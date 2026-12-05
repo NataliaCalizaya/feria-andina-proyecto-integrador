@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: feria-andina-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-feria_root_dev}
+      MYSQL_DATABASE: ${DB_NAME:-feria_andina}
+      MYSQL_USER: ${DB_USER:-feria_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-feria_pass_dev}
+    ports:
+      - '${DB_PORT:-3306}:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./api/sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./api/sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  mysql_data:
