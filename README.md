@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Feria Andina · Proyecto Integrador (MVP)
 
 Aplicación full-stack para gestión de catálogo, stock, pedidos y ventas de la cooperativa artesanal **Feria Andina**.
@@ -154,3 +155,6 @@ Una historia se cierra cuando todos sus criterios de usabilidad y mantenibilidad
 - Contrato OpenAPI: [docs/openapi.yaml](docs/openapi.yaml)
 - Plan técnico por iteraciones: [docs/plan.md](docs/plan.md)
 - Reglas para agentes y equipo: [AGENTS.md](AGENTS.md)
+=======
+# feria-andina-proyecto-integrador
+>>>>>>> 3c0d5d49145ce750279fdfe3b7f88387391ecc1f
