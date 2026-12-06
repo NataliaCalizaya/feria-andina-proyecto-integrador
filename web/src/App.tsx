@@ -1,6 +1,7 @@
 import { useAppDispatch, useAppSelector } from './hooks';
 import { cerrarSesion } from './features/auth/authSlice';
 import { LoginForm } from './features/auth/LoginForm';
+import { PanelProductos } from './features/productos/PanelProductos';
 import styles from './App.module.css';
 
 export function App() {
@@ -20,23 +21,27 @@ export function App() {
       {usuario === null ? (
         <LoginForm />
       ) : (
-        <section className={styles.panelSesion} aria-label="Sesión activa">
-          <p role="status" className={styles.resumenSesion}>
-            Sesión iniciada como <strong>{usuario.email}</strong> (rol:{' '}
-            <strong>{usuario.rol}</strong>
-            {usuario.cooperativaId !== null
-              ? `, cooperativa #${usuario.cooperativaId}`
-              : ''}
-            ).
-          </p>
-          <button
-            type="button"
-            className={styles.botonSalir}
-            onClick={() => dispatch(cerrarSesion())}
-          >
-            Cerrar sesión
-          </button>
-        </section>
+        <>
+          <section className={styles.panelSesion} aria-label="Sesión activa">
+            <p role="status" className={styles.resumenSesion}>
+              Sesión iniciada como <strong>{usuario.email}</strong> (rol:{' '}
+              <strong>{usuario.rol}</strong>
+              {usuario.cooperativaId !== null
+                ? `, cooperativa #${usuario.cooperativaId}`
+                : ''}
+              ).
+            </p>
+            <button
+              type="button"
+              className={styles.botonSalir}
+              onClick={() => dispatch(cerrarSesion())}
+            >
+              Cerrar sesión
+            </button>
+          </section>
+
+          {usuario.rol === 'cooperativa' && <PanelProductos />}
+        </>
       )}
     </main>
   );
