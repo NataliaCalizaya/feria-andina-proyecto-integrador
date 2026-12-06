@@ -53,6 +53,7 @@ export function crearBaseDeDatos(
     waitForConnections: true,
     queueLimit: 0,
     namedPlaceholders: false,
+    allowPublicKeyRetrieval: true,
   };
 
   return mysql.createPool(opciones);

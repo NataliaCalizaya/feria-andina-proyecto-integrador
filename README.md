@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Feria Andina · Proyecto Integrador (MVP)
 
 Aplicación full-stack para gestión de catálogo, stock, pedidos y ventas de la cooperativa artesanal **Feria Andina**.
@@ -98,7 +97,7 @@ Feria-Andina-Integrador/
 | # | Historia (link al issue) | Estimación | Responsable | Sprint | Estado |
 |---|---|---|---|---|---|
 | 1 | HU01 Iniciar sesión con rol (_link pendiente_) | M | _Completar_ | 1 | En verificación |
-| 2 | HU02 Gestionar productos y stock (_link pendiente_) | M | _Completar_ | 1 | Pendiente |
+| 2 | [HU02 Gestionar productos y stock](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/2) | M | Sebastián | 1 | En revisión |
 | 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | Pendiente |
 | 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | Pendiente |
 | 5 | HU05 Consultar panel de ventas (_link pendiente_) | L | _Completar_ | 2 | Pendiente |
@@ -143,7 +142,7 @@ Feria-Andina-Integrador/
 |---|---|---|---|
 | HU01 a HU05 | Una persona nueva puede seguir el README | Prueba manual: levanta el proyecto solo con el README | Pendiente |
 | HU01 | El login está en OpenAPI | Revisión del PR (`docs/openapi.yaml`) | Cumplido |
-| HU02 | Los endpoints de productos están en OpenAPI | Revisión del PR | Pendiente |
+| HU02 | Los endpoints de productos están en OpenAPI | Revisión del PR (`docs/openapi.yaml`) | Cumplido |
 | HU03 | `POST /pedidos` está en OpenAPI | Revisión del PR | Pendiente |
 | HU04 | El endpoint de estado está en OpenAPI | Revisión del PR | Pendiente |
 | HU05 | El endpoint del panel está en OpenAPI | Revisión del PR | Pendiente |
@@ -155,6 +154,3 @@ Una historia se cierra cuando todos sus criterios de usabilidad y mantenibilidad
 - Contrato OpenAPI: [docs/openapi.yaml](docs/openapi.yaml)
 - Plan técnico por iteraciones: [docs/plan.md](docs/plan.md)
 - Reglas para agentes y equipo: [AGENTS.md](AGENTS.md)
-=======
-# feria-andina-proyecto-integrador
->>>>>>> 3c0d5d49145ce750279fdfe3b7f88387391ecc1f

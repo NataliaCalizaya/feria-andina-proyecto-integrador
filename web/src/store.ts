@@ -1,5 +1,6 @@
 import { configureStore, createSlice } from '@reduxjs/toolkit';
 import { authReducer } from './features/auth/authSlice';
+import { productosReducer } from './features/productos/productosSlice';
 
 interface EstadoApp {
   nombre: string;
@@ -20,6 +21,7 @@ export function crearStore() {
     reducer: {
       app: appSlice.reducer,
       auth: authReducer,
+      productos: productosReducer,
     },
   });
 }
