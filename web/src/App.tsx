@@ -3,6 +3,8 @@ import { useAppDispatch, useAppSelector } from './hooks';
 import { cerrarSesion, type RolUsuario } from './features/auth/authSlice';
 import { LoginForm } from './features/auth/LoginForm';
 import { PanelProductos } from './features/productos/PanelProductos';
+import { CatalogoPedido } from './features/pedidos/CatalogoPedido';
+import { limpiarPedidos } from './features/pedidos/pedidosSlice';
 import styles from './App.module.css';
 
 interface VistaRol {
@@ -67,7 +69,10 @@ export function App() {
             <button
               type="button"
               className={styles.botonSalir}
-              onClick={() => dispatch(cerrarSesion())}
+              onClick={() => {
+                dispatch(limpiarPedidos());
+                dispatch(cerrarSesion());
+              }}
             >
               Cerrar sesión
             </button>
@@ -82,6 +87,7 @@ export function App() {
             </h2>
             <p className={styles.descripcionRol}>{vistaActiva.descripcion}</p>
             {usuario.rol === 'cooperativa' && <PanelProductos />}
+            {usuario.rol === 'comprador' && <CatalogoPedido />}
           </section>
         </>
       )}

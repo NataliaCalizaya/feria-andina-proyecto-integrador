@@ -18,18 +18,22 @@ Feria-Andina-Integrador/
 │   │   ├── 01-schema.sql        # Tablas InnoDB del MVP (RF1–RF5)
 │   │   └── 02-seed.sql          # Datos y usuarios demo para desarrollo local
 │   ├── src/
-│   │   ├── app.ts               # Configuración Express, /api/health y /api/auth
+│   │   ├── app.ts               # Configuración Express (/api/health, /auth, /productos, /pedidos)
 │   │   ├── db.ts                # Pool de conexiones MySQL (mysql2/promise)
 │   │   ├── server.ts            # Arranque HTTP y verificación de conexión MySQL
 │   │   ├── auth/                # RF1 · Login, /me, crypto (node:crypto) y middlewares
+│   │   ├── productos/           # RF2 · Catálogo y ABM de productos con stock
+│   │   ├── pedidos/             # RF3 · Armado y confirmación de pedidos en transacción
 │   │   └── middlewares/         # Manejo global de errores { error }
-│   └── tests/                   # Pruebas unitarias y de integración (Supertest)
+│   └── tests/                   # Pruebas unitarias, Supertest y concurrencia
 ├── web/                         # Front-end React + Redux Toolkit
 │   ├── src/
-│   │   ├── store.ts             # Store de Redux Toolkit (app + auth)
+│   │   ├── store.ts             # Store de Redux Toolkit (app + auth + productos + pedidos)
 │   │   ├── hooks.ts             # Hooks tipados (useAppDispatch / useAppSelector)
 │   │   ├── features/auth/       # RF1 · authSlice y LoginForm mobile-first
-│   │   └── App.tsx              # Contenedor principal con sesión activa
+│   │   ├── features/productos/  # RF2 · productosSlice y PanelProductos (cooperativa)
+│   │   ├── features/pedidos/    # RF3 · pedidosSlice y CatalogoPedido (comprador)
+│   │   └── App.tsx              # Contenedor principal con vistas por rol
 │   └── tests/                   # Pruebas de componentes (Testing Library)
 ├── docs/
 │   ├── plan.md                  # Plan técnico incremental (Iteraciones 0–6)
@@ -69,6 +73,8 @@ Feria-Andina-Integrador/
    ```
    - Salud: `GET http://localhost:3001/api/health`
    - RF1: `POST /api/auth/login` y `GET /api/auth/me`
+   - RF2: `GET /api/productos`, `POST /api/productos`, `PATCH /api/productos/:id`, `DELETE /api/productos/:id`
+   - RF3: `POST /api/pedidos` y `GET /api/pedidos/:id`
    - Usuarios demo (`api/sql/02-seed.sql`):
      - Cooperativa: `coop@feriaandina.org` / `coop1234`
      - Comprador: `comprador@feriaandina.org` / `compra1234`
@@ -98,7 +104,7 @@ Feria-Andina-Integrador/
 |---|---|---|---|---|---|
 | 1 | HU01 Iniciar sesión con rol (_link pendiente_) | M | _Completar_ | 1 | En verificación |
 | 2 | [HU02 Gestionar productos y stock](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/2) | M | Sebastián | 1 | En revisión |
-| 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | Pendiente |
+| 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | En verificación |
 | 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | Pendiente |
 | 5 | HU05 Consultar panel de ventas (_link pendiente_) | L | _Completar_ | 2 | Pendiente |
 
@@ -132,8 +138,8 @@ Feria-Andina-Integrador/
 | HU05 | Los controles ocupan el 100 % del ancho de su contenedor | Manual en celular | Pendiente |
 | HU01 | El error de login se muestra en el formulario | Testing Library | Cumplido |
 | HU02 | Se puede listar, crear, editar y dar de baja sin desplazamiento horizontal | Manual en celular | Pendiente |
-| HU02, HU03 | Stock y cantidad abren el teclado numérico | Testing Library (atributo del campo) y manual en celular | Pendiente |
-| HU03 | Ante un 409 se avisa que falta stock sin vaciar el pedido | Testing Library | Pendiente |
+| HU02, HU03 | Stock y cantidad abren el teclado numérico | Testing Library (atributo del campo) y manual en celular | Testing Library cumplido (pendiente verificación manual en celular) |
+| HU03 | Ante un 409 se avisa que falta stock sin vaciar el pedido | Testing Library | Cumplido |
 | HU04 | Se muestra el estado actual y se ofrece solo el siguiente | Testing Library | Pendiente |
 | HU05 | Los totales se leen sin zoom, con texto al 100 % del tamaño base o más | Manual en celular | Pendiente |
 
@@ -143,10 +149,10 @@ Feria-Andina-Integrador/
 | HU01 a HU05 | Una persona nueva puede seguir el README | Prueba manual: levanta el proyecto solo con el README | Pendiente |
 | HU01 | El login está en OpenAPI | Revisión del PR (`docs/openapi.yaml`) | Cumplido |
 | HU02 | Los endpoints de productos están en OpenAPI | Revisión del PR (`docs/openapi.yaml`) | Cumplido |
-| HU03 | `POST /pedidos` está en OpenAPI | Revisión del PR | Pendiente |
+| HU03 | `POST /pedidos` está en OpenAPI | Revisión del PR (`docs/openapi.yaml`) | Cumplido |
 | HU04 | El endpoint de estado está en OpenAPI | Revisión del PR | Pendiente |
 | HU05 | El endpoint del panel está en OpenAPI | Revisión del PR | Pendiente |
-| HU01 a HU05 | TypeScript sin `any` | CI: chequeo de tipos (`tsc --noEmit`) y regla de lint `@typescript-eslint/no-explicit-any` | En curso (HU01 verificado con `tsc --noEmit`) |
+| HU01 a HU05 | TypeScript sin `any` | CI: chequeo de tipos (`tsc --noEmit`) y regla de lint `@typescript-eslint/no-explicit-any` | En curso (HU01–HU03 verificados con `tsc --noEmit`) |
 
 Una historia se cierra cuando todos sus criterios de usabilidad y mantenibilidad se cumplen.
 

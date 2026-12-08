@@ -106,23 +106,33 @@ describe('RF1 · Pantalla de login', () => {
   });
 
   it('inicia sesión como comprador y redirige a su catálogo', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          token: 'token-comprador',
-          usuario: {
-            id: 2,
-            email: 'comprador@feriaandina.org',
-            rol: 'comprador',
-            cooperativaId: null,
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            token: 'token-comprador',
+            usuario: {
+              id: 2,
+              email: 'comprador@feriaandina.org',
+              rol: 'comprador',
+              cooperativaId: null,
+            },
+          }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
           },
-        }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      ),
-    );
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ productos: [], pagina: 1, limite: 20 }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
 
     render(
       <Provider store={crearStore()}>

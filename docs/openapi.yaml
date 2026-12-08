@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Feria Andina · API MVP
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Contrato OpenAPI del MVP de Feria Andina (gestión de catálogo, stock,
     pedidos y ventas por cooperativa). Se va completando en cada iteración del
@@ -264,6 +264,105 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
 
+  /api/pedidos:
+    post:
+      tags: [Pedidos]
+      summary: Crea y confirma un pedido descontando stock en una transacción (RF3)
+      description: >-
+        Solo disponible para usuarios con rol comprador. Valida y descuenta el
+        stock de todos los ítems en una misma transacción; si falta stock en
+        algún ítem devuelve 409 Conflict sin descontar ningún producto.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPedidoInput'
+      responses:
+        '201':
+          description: Pedido confirmado con stock reservado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedido'
+        '400':
+          description: Payload inválido o productos de distintas cooperativas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: Solo un comprador puede confirmar pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: Algún producto indicado no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: Stock insuficiente para uno o más productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
+  /api/pedidos/{id}:
+    get:
+      tags: [Pedidos]
+      summary: Consulta el detalle y total de un pedido (RF3)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Detalle del pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedido'
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: El usuario no tiene acceso a este pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: Pedido no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -431,3 +530,86 @@ components:
         id:
           type: integer
           example: 1
+
+    ItemPedidoInput:
+      type: object
+      required: [productoId, cantidad]
+      properties:
+        productoId:
+          type: integer
+          minimum: 1
+          example: 1
+        cantidad:
+          type: integer
+          minimum: 1
+          example: 2
+
+    CrearPedidoInput:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemPedidoInput'
+
+    ItemPedido:
+      type: object
+      required: [id, productoId, nombre, cantidad, precioUnitario, subtotal]
+      properties:
+        id:
+          type: integer
+          example: 1
+        productoId:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Poncho de lana de llama
+        cantidad:
+          type: integer
+          minimum: 1
+          example: 2
+        precioUnitario:
+          type: integer
+          minimum: 0
+          example: 85000
+        subtotal:
+          type: integer
+          minimum: 0
+          example: 170000
+
+    Pedido:
+      type: object
+      required: [id, cooperativaId, compradorId, estado, creadoEn, items, total]
+      properties:
+        id:
+          type: integer
+          example: 1
+        cooperativaId:
+          type: integer
+          example: 1
+        compradorId:
+          type: integer
+          example: 2
+        estado:
+          $ref: '#/components/schemas/EstadoPedido'
+        creadoEn:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+        total:
+          type: integer
+          minimum: 0
+          example: 170000
+
+    RespuestaPedido:
+      type: object
+      required: [pedido]
+      properties:
+        pedido:
+          $ref: '#/components/schemas/Pedido'

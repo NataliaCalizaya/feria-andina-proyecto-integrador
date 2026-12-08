@@ -32,7 +32,7 @@ Plan incremental basado en TDD para implementar el MVP de **Feria Andina** respe
 - Catálogo y panel ABM en `web/` con Redux Toolkit y CSS Modules.
 - **Tests requeridos**: unitarios de validación + Supertest (`200`/`201`, `400`, `403`, `404`) + Testing Library (incluyendo estado «Sin stock»).
 
-### Iteración 3 · RF3: Armado y confirmación de pedidos (`feat/rf3-pedidos-stock`)
+### Iteración 3 · RF3: Armado y confirmación de pedidos (`feat/rf3-pedidos-stock`) *(Completada)*
 - Tablas `pedidos` y `pedido_items` con integridad referencial (`InnoDB` + `FOREIGN KEY`) y snapshot de `precio_unitario`.
 - Endpoints `POST /api/pedidos` (rol `comprador`) y `GET /api/pedidos/:id`.
 - Transacción atómica para validar y descontar stock: devuelve `409 Conflict` con rollback completo si algún ítem supera el stock disponible.
