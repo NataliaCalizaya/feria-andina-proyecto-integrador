@@ -6,6 +6,8 @@ import { PanelProductos } from './features/productos/PanelProductos';
 import { CatalogoPedido } from './features/pedidos/CatalogoPedido';
 import { GestionPedidos } from './features/pedidos/GestionPedidos';
 import { limpiarPedidos } from './features/pedidos/pedidosSlice';
+import { PanelVentas } from './features/ventas/PanelVentas';
+import { limpiarVentas } from './features/ventas/ventasSlice';
 import styles from './App.module.css';
 
 interface VistaRol {
@@ -72,6 +74,7 @@ export function App() {
               className={styles.botonSalir}
               onClick={() => {
                 dispatch(limpiarPedidos());
+                dispatch(limpiarVentas());
                 dispatch(cerrarSesion());
               }}
             >
@@ -91,6 +94,7 @@ export function App() {
               <>
                 <PanelProductos />
                 <GestionPedidos />
+                <PanelVentas />
               </>
             )}
             {usuario.rol === 'comprador' && <CatalogoPedido />}

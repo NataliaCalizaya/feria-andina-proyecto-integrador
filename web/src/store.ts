@@ -2,6 +2,7 @@ import { configureStore, createSlice } from '@reduxjs/toolkit';
 import { authReducer } from './features/auth/authSlice';
 import { productosReducer } from './features/productos/productosSlice';
 import { pedidosReducer } from './features/pedidos/pedidosSlice';
+import { ventasReducer } from './features/ventas/ventasSlice';
 
 interface EstadoApp {
   nombre: string;
@@ -24,6 +25,7 @@ export function crearStore() {
       auth: authReducer,
       productos: productosReducer,
       pedidos: pedidosReducer,
+      ventas: ventasReducer,
     },
   });
 }

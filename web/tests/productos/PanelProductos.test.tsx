@@ -90,6 +90,20 @@ describe('RF2 · Panel de productos y stock', () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
+            resumen: {
+              mesFiltro: null,
+              totalUnidades: 0,
+              totalMonto: 0,
+              porProducto: [],
+              porMes: [],
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
             producto: {
               id: 10,
               cooperativaId: 1,
@@ -176,6 +190,6 @@ describe('RF2 · Panel de productos y stock', () => {
     await waitFor(() => {
       expect(screen.queryByText('Camino de mesa')).not.toBeInTheDocument();
     });
-    expect(fetchSpy).toHaveBeenCalledTimes(6);
+    expect(fetchSpy).toHaveBeenCalledTimes(7);
   });
 });

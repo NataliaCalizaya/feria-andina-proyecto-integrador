@@ -1,0 +1,190 @@
+.panel {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #1c1917;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.etiqueta {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #292524;
+}
+
+.entrada {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  color: #1c1917;
+  background-color: #fafaf9;
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.botonPrimario,
+.botonSecundario {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonPrimario {
+  border: none;
+  background-color: #b45309;
+  color: #ffffff;
+}
+
+.botonSecundario {
+  border: 1px solid #d6d3d1;
+  background-color: #ffffff;
+  color: #1c1917;
+}
+
+.botonPrimario:disabled,
+.botonSecundario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.alerta {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 1rem;
+}
+
+.estado,
+.vacio {
+  margin: 0;
+  font-size: 1rem;
+  color: #57534e;
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.totalesGenerales {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.tarjetaTotal {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.625rem;
+  background-color: #fafaf9;
+}
+
+.etiquetaTotal {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: #57534e;
+}
+
+.valorTotal {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.subbloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #1c1917;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.item {
+  width: 100%;
+}
+
+.tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.875rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.625rem;
+  background-color: #fafaf9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.detalleTotal {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #292524;
+}
+
+@media (min-width: 640px) {
+  .totalesGenerales {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

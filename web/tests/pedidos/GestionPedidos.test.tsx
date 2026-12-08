@@ -1,4 +1,4 @@
-﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/App';
@@ -79,6 +79,17 @@ describe('RF4 - Gestión de estado de pedidos (cooperativa)', () => {
           ],
           pagina: 1,
           limite: 20,
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson({
+          resumen: {
+            mesFiltro: null,
+            totalUnidades: 0,
+            totalMonto: 0,
+            porProducto: [],
+            porMes: [],
+          },
         }),
       )
       .mockResolvedValueOnce(
@@ -172,6 +183,17 @@ describe('RF4 - Gestión de estado de pedidos (cooperativa)', () => {
           ],
           pagina: 1,
           limite: 20,
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson({
+          resumen: {
+            mesFiltro: null,
+            totalUnidades: 0,
+            totalMonto: 0,
+            porProducto: [],
+            porMes: [],
+          },
         }),
       )
       .mockResolvedValueOnce(

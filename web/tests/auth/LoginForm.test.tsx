@@ -70,6 +70,32 @@ describe('RF1 · Pantalla de login', () => {
             headers: { 'Content-Type': 'application/json' },
           },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ pedidos: [], pagina: 1, limite: 20 }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            resumen: {
+              mesFiltro: null,
+              totalUnidades: 0,
+              totalMonto: 0,
+              porProducto: [],
+              porMes: [],
+            },
+          }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
       );
 
     render(
@@ -127,6 +153,32 @@ describe('RF1 · Pantalla de login', () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({ productos: [], pagina: 1, limite: 20 }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ pedidos: [], pagina: 1, limite: 20 }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            resumen: {
+              mesFiltro: null,
+              totalUnidades: 0,
+              totalMonto: 0,
+              porProducto: [],
+              porMes: [],
+            },
+          }),
           {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
