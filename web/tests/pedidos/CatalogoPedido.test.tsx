@@ -1,38 +1,23 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { App } from '../../src/App';
-import { crearStore } from '../../src/store';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  completarCredenciales,
+  enviarLogin,
+  renderizarApp,
+  respuestaJson,
+  sesionComprador,
+} from '../ayudas';
 
-function respuestaJson(cuerpo: unknown, status = 200): Response {
-  return new Response(JSON.stringify(cuerpo), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-function crearSpyConLoginComprador() {
-  return vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-    respuestaJson({
-      token: 'token-comprador',
-      usuario: {
-        id: 2,
-        email: 'comprador@feriaandina.org',
-        rol: 'comprador',
-        cooperativaId: null,
-      },
-    }),
-  );
+function abrirCatalogo(): void {
+  window.location.hash = '#/comprador';
 }
 
 describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('permite armar pedido con teclado numérico, ver total y confirmar el pedido', async () => {
-    const fetchSpy = crearSpyConLoginComprador();
-    fetchSpy
+    abrirCatalogo();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionComprador())
       .mockResolvedValueOnce(
         respuestaJson({
           productos: [
@@ -103,19 +88,9 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
         }),
       );
 
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'comprador@feriaandina.org' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'compra1234' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
 
     await waitFor(() => {
       expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
@@ -142,14 +117,25 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
       expect(screen.getByText(/Pedido #42 confirmado/)).toBeInTheDocument();
     });
     await waitFor(() => {
-      expect(screen.getByText('Stock: 3')).toBeInTheDocument();
+      expect(screen.getByText('Stock: 3 unidades')).toBeInTheDocument();
     });
     expect(fetchSpy).toHaveBeenCalledTimes(4);
+    expect(fetchSpy.mock.calls[2]?.[0]).toBe('/api/pedidos');
+    expect(fetchSpy.mock.calls[2]?.[1]).toEqual(
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer token-comprador',
+        },
+      }),
+    );
   });
 
   it('ante un 409 avisa que falta stock sin vaciar el pedido', async () => {
-    const fetchSpy = crearSpyConLoginComprador();
-    fetchSpy
+    abrirCatalogo();
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionComprador())
       .mockResolvedValueOnce(
         respuestaJson({
           productos: [
@@ -175,19 +161,9 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
         ),
       );
 
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'comprador@feriaandina.org' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'compra1234' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
 
     await waitFor(() => {
       expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
@@ -210,5 +186,44 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
     expect(
       screen.getByRole('button', { name: 'Confirmar pedido' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Total del pedido:/)).toHaveTextContent('340.000');
+  });
+
+  it('permite quitar productos del carrito', async () => {
+    abrirCatalogo();
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionComprador())
+      .mockResolvedValueOnce(
+        respuestaJson({
+          productos: [
+            {
+              id: 1,
+              cooperativaId: 1,
+              nombre: 'Poncho de llama',
+              precio: 85000,
+              stock: 5,
+            },
+          ],
+          pagina: 1,
+          limite: 20,
+        }),
+      );
+
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agregar Poncho de llama' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Quitar Poncho de llama' }),
+    );
+
+    expect(screen.getByText('Tu carrito está vacío')).toBeInTheDocument();
   });
 });

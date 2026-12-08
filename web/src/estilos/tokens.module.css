@@ -1,0 +1,61 @@
+/*
+ * Tokens de diseño de Feria Andina.
+ * Se importan una sola vez desde App.tsx y quedan disponibles como variables
+ * CSS en todo el documento.
+ */
+:global(:root) {
+  color-scheme: light;
+
+  --color-fondo: #faf8f5;
+  --color-superficie: #ffffff;
+  --color-superficie-alt: #f3efe9;
+  --color-texto: #1f1d1b;
+  --color-texto-secundario: #6f6a64;
+  --color-borde: #e6e1da;
+  --color-borde-fuerte: #cfc7bd;
+  --color-acento: #a4553a;
+  --color-acento-hover: #8c4630;
+  --color-acento-suave: #f1e4de;
+  --color-exito: #4f6b4a;
+  --color-exito-suave: #e7ede4;
+  --color-advertencia: #9a6b1f;
+  --color-advertencia-suave: #f5ebd8;
+  --color-peligro: #8c3b32;
+  --color-peligro-suave: #f4e3e0;
+  --color-foco: #a4553a;
+
+  --fuente-titulos: Georgia, 'Times New Roman', serif;
+  --fuente-cuerpo: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --texto-xs: 0.6875rem;
+  --texto-sm: 0.8125rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: clamp(1.5rem, 3vw, 2rem);
+  --texto-2xl: clamp(2rem, 5vw, 3rem);
+  --texto-3xl: clamp(2.5rem, 7vw, 4rem);
+  --interlineado-titulos: 1.1;
+  --interlineado-cuerpo: 1.6;
+  --tracking-etiqueta: 0.14em;
+
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+  --espacio-8: 64px;
+  --espacio-9: 96px;
+
+  --ancho-contenedor: 1200px;
+  --padding-lateral: clamp(16px, 4vw, 48px);
+  --radio-sm: 2px;
+  --radio-md: 4px;
+  --radio-full: 999px;
+  --borde-fino: 1px solid var(--color-borde);
+  --altura-control: 44px;
+  --sombra-panel: 0 16px 48px rgba(31, 29, 27, 0.1);
+  --transicion-rapida: 150ms ease;
+  --transicion-media: 250ms ease;
+}

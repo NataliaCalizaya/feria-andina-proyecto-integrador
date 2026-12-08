@@ -1,0 +1,34 @@
+.bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-7) var(--espacio-5);
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-superficie);
+  text-align: center;
+}
+
+.titulo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lg);
+  font-weight: 400;
+}
+
+.descripcion {
+  max-width: 46ch;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.accion {
+  margin-top: var(--espacio-2);
+}
+
+.cargando {
+  padding: var(--espacio-5) 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  letter-spacing: 0.04em;
+}

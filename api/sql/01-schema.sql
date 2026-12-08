@@ -1,6 +1,8 @@
 -- Esquema relacional de Feria Andina (MVP RF1–RF5)
 -- Motor: MySQL 8.4 (InnoDB + utf8mb4 + integridad referencial)
 
+SET NAMES utf8mb4;
+
 CREATE TABLE IF NOT EXISTS cooperativas (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(120) NOT NULL,
@@ -31,6 +33,7 @@ CREATE TABLE IF NOT EXISTS productos (
   nombre VARCHAR(150) NOT NULL,
   precio INT UNSIGNED NOT NULL,
   stock INT UNSIGNED NOT NULL,
+  imagen_url VARCHAR(500) NULL,
   creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

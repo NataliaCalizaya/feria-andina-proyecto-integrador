@@ -1,22 +1,19 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { App } from '../../src/App';
-import { crearStore } from '../../src/store';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  completarCredenciales,
+  enviarLogin,
+  renderizarApp,
+  respuestaJson,
+  sesionComprador,
+  sesionCooperativa,
+} from '../ayudas';
 
-describe('RF1 · Pantalla de login', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
+describe('RF1 · Pantalla de login y sesión', () => {
   it('muestra alerta si se intenta enviar el formulario vacío', () => {
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
+    renderizarApp();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    enviarLogin();
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Completá tu email y contraseña para ingresar.',
@@ -24,185 +21,74 @@ describe('RF1 · Pantalla de login', () => {
   });
 
   it('muestra alerta si el formato del email es inválido', () => {
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
+    renderizarApp();
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'correo-invalido' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'coop1234' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    completarCredenciales('correo-invalido', 'coop1234');
+    enviarLogin();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Ingresá un email válido.',
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Ingresá un email válido.');
   });
 
   it('inicia sesión como cooperativa, redirige a su panel y permite cerrar sesión', async () => {
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            token: 'token-demo',
-            usuario: {
-              id: 1,
-              email: 'coop@feriaandina.org',
-              rol: 'cooperativa',
-              cooperativaId: 1,
-            },
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ productos: [], pagina: 1, limite: 20 }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ pedidos: [], pagina: 1, limite: 20 }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            resumen: {
-              mesFiltro: null,
-              totalUnidades: 0,
-              totalMonto: 0,
-              porProducto: [],
-              porMes: [],
-            },
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      );
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionCooperativa());
 
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'coop@feriaandina.org' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'coop1234' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    renderizarApp();
+    completarCredenciales('coop@feriaandina.org', 'coop1234');
+    enviarLogin();
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: 'Panel de Cooperativa' }),
+        screen.getByRole('heading', { name: 'Tu cooperativa, en orden' }),
       ).toBeInTheDocument();
     });
     expect(window.location.hash).toBe('#/cooperativa');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'coop@feriaandina.org',
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('cooperativa');
+    expect(screen.getAllByText('coop@feriaandina.org').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     expect(
-      screen.getByRole('heading', { name: 'Ingresar a Feria Andina' }),
+      screen.getByRole('heading', { name: 'Ingresá a Feria Andina' }),
     ).toBeInTheDocument();
     expect(window.location.hash).toBe('#/login');
+    expect(window.localStorage.getItem('feria-andina.token')).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('inicia sesión como comprador y redirige a su catálogo', async () => {
+  it('inicia sesión como comprador y redirige al catálogo', async () => {
     vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            token: 'token-comprador',
-            usuario: {
-              id: 2,
-              email: 'comprador@feriaandina.org',
-              rol: 'comprador',
-              cooperativaId: null,
-            },
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ productos: [], pagina: 1, limite: 20 }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ pedidos: [], pagina: 1, limite: 20 }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            resumen: {
-              mesFiltro: null,
-              totalUnidades: 0,
-              totalMonto: 0,
-              porProducto: [],
-              porMes: [],
-            },
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      );
+      .mockResolvedValueOnce(sesionComprador())
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }));
 
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'comprador@feriaandina.org' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'compra1234' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: 'Catálogo de Comprador' }),
+        screen.getByRole('heading', { name: 'Catálogo de artesanías' }),
+      ).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/comprador');
+    expect(
+      screen.getByRole('button', { name: /Carrito de compras, 0 productos/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('envía a un comprador al catálogo aunque intente abrir el panel de cooperativa', async () => {
+    window.location.hash = '#/cooperativa/productos';
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionComprador())
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }));
+
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Catálogo de artesanías' }),
       ).toBeInTheDocument();
     });
     expect(window.location.hash).toBe('#/comprador');
@@ -210,30 +96,80 @@ describe('RF1 · Pantalla de login', () => {
 
   it('muestra el mensaje de error devuelto por la API con role="alert"', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: 'Credenciales inválidas.' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
+      respuestaJson({ error: 'Credenciales inválidas.' }, 401),
+    );
+
+    renderizarApp();
+    completarCredenciales('coop@feriaandina.org', 'incorrecta');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Credenciales inválidas.');
+    });
+  });
+
+  it('restaura la sesión guardada validando el token contra /api/auth/me', async () => {
+    window.localStorage.setItem('feria-andina.token', 'token-guardado');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      respuestaJson({
+        usuario: {
+          id: 1,
+          email: 'coop@feriaandina.org',
+          rol: 'cooperativa',
+          cooperativaId: 1,
+        },
       }),
     );
 
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
-      target: { value: 'coop@feriaandina.org' },
-    });
-    fireEvent.change(screen.getByLabelText('Contraseña'), {
-      target: { value: 'incorrecta' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    renderizarApp();
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Credenciales inválidas.',
-      );
+      expect(
+        screen.getByRole('heading', { name: 'Tu cooperativa, en orden' }),
+      ).toBeInTheDocument();
     });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/auth/me',
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer token-guardado' },
+      }),
+    );
+  });
+
+  it('limpia la sesión local cuando el token guardado ya no es válido', async () => {
+    window.localStorage.setItem('feria-andina.token', 'token-vencido');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      respuestaJson({ error: 'Tu sesión expiró. Volvé a iniciar sesión.' }, 401),
+    );
+
+    renderizarApp();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Ingresá a Feria Andina' }),
+      ).toBeInTheDocument();
+    });
+    expect(window.localStorage.getItem('feria-andina.token')).toBeNull();
+    expect(window.location.hash).toBe('#/login');
+    expect(screen.getByRole('alert')).toHaveTextContent('Tu sesión expiró.');
+  });
+
+  it('muestra una pantalla específica si la cooperativa no tiene cooperativa asociada', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(sesionCooperativa(null));
+
+    renderizarApp();
+    completarCredenciales('coop@feriaandina.org', 'coop1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', {
+          name: /Tu cuenta aún no tiene una cooperativa asociada/,
+        }),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole('button', { name: 'Reintentar' }),
+    ).toBeInTheDocument();
   });
 });

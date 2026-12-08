@@ -1,0 +1,40 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+  border: var(--borde-fino);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-superficie);
+}
+
+.producto {
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background-color: transparent;
+}
+
+.pedido {
+  gap: var(--espacio-4);
+}
+
+.resumen {
+  gap: var(--espacio-2);
+  background-color: var(--color-superficie-alt);
+  border-color: transparent;
+}
+
+.plana {
+  gap: var(--espacio-4);
+}
+
+@media (max-width: 479px) {
+  .tarjeta {
+    padding: var(--espacio-4);
+  }
+
+  .producto {
+    padding: 0;
+  }
+}

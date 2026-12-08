@@ -1,5 +1,20 @@
 ﻿# Changelog
 
+## Corrección de codificación UTF-8
+
+### Corregido
+- Base de datos: `SET NAMES utf8mb4;` al inicio de `01-schema.sql`, `02-seed.sql` y `03-demo.sql` para que los acentos se importen sin doble codificación (`cerámica`, `pompón`, `rústica`, `algodón`, etc.).
+- API: el pool de `mysql2` ahora declara `charset: 'utf8mb4'` de forma explícita.
+- Datos: recrear el volumen con `docker compose down -v && docker compose up -d --wait` reimporta los scripts corregidos.
+
+## Datos demo para el frontend
+
+### Agregado
+- Base de datos: `api/sql/03-demo.sql` con 16 productos adicionales y 14 pedidos de ejemplo (9 `entregado`, 4 `preparado` y 1 `recibido`) repartidos entre septiembre y diciembre de 2026, todos a nombre del comprador demo.
+- Docker: montaje de `03-demo.sql` en `docker-entrypoint-initdb.d` para que se aplique automáticamente al inicializar el volumen.
+- Documentación: README con la sección «Datos demo para el frontend», el flujo de reset (`docker compose down -v && docker compose up -d --wait`) y una consulta de verificación.
+- Documentación: nueva bitácora de uso de IA (`docs/bitacora.md`) y registro de impacto (`docs/impacto.md`).
+
 ## HU04 - Cambiar estado del pedido (#4)
 
 ### Agregado

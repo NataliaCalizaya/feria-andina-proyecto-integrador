@@ -1,14 +1,8 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { solicitarApi } from '../../api/cliente';
+import type { EstadoCarga, RolUsuario, UsuarioAutenticado } from '../../dominio';
 
-export type RolUsuario = 'cooperativa' | 'comprador';
-export type EstadoCarga = 'inicial' | 'cargando' | 'listo' | 'error';
-
-export interface UsuarioAutenticado {
-  id: number;
-  email: string;
-  rol: RolUsuario;
-  cooperativaId: number | null;
-}
+export type { EstadoCarga, RolUsuario, UsuarioAutenticado };
 
 export interface CredencialesLogin {
   email: string;
@@ -24,15 +18,12 @@ interface RespuestaMeApi {
   usuario: UsuarioAutenticado;
 }
 
-interface RespuestaErrorApi {
-  error?: unknown;
-}
-
 export interface EstadoAuth {
   estado: EstadoCarga;
   token: string | null;
   usuario: UsuarioAutenticado | null;
   error: string | null;
+  codigoError: number | null;
 }
 
 const initialState: EstadoAuth = {
@@ -40,84 +31,69 @@ const initialState: EstadoAuth = {
   token: null,
   usuario: null,
   error: null,
+  codigoError: null,
 };
-
-async function leerMensajeError(
-  respuesta: Response,
-  fallback: string,
-): Promise<string> {
-  try {
-    const datos = (await respuesta.json()) as RespuestaErrorApi;
-    if (typeof datos.error === 'string' && datos.error.trim().length > 0) {
-      return datos.error;
-    }
-  } catch {
-    // Si la respuesta no es JSON válido, se usa el mensaje por defecto.
-  }
-  return fallback;
-}
 
 export const iniciarSesion = createAsyncThunk<
   RespuestaLoginApi,
   CredencialesLogin,
   { rejectValue: string }
->('auth/iniciarSesion', async (credenciales, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credenciales),
-    });
+>('auth/iniciarSesion', async (credenciales, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaLoginApi>('/api/auth/login', {
+    metodo: 'POST',
+    cuerpo: credenciales,
+  });
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudo iniciar sesión. Verificá tus credenciales.',
-      );
-      return rejectWithValue(mensaje);
-    }
-
-    const datos = (await respuesta.json()) as RespuestaLoginApi;
-    return datos;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor de Feria Andina.');
+  if (!resultado.ok) {
+    dispatch(registrarFallo({ mensaje: resultado.mensaje, codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos;
 });
 
 export const obtenerSesionActual = createAsyncThunk<
   UsuarioAutenticado,
   string,
   { rejectValue: string }
->('auth/obtenerSesionActual', async (token, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/auth/me', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+>('auth/obtenerSesionActual', async (token, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaMeApi>('/api/auth/me', { token });
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'Tu sesión expiró. Volvé a iniciar sesión.',
-      );
-      return rejectWithValue(mensaje);
-    }
-
-    const datos = (await respuesta.json()) as RespuestaMeApi;
-    return datos.usuario;
-  } catch {
-    return rejectWithValue('No se pudo verificar la sesión actual.');
+  if (!resultado.ok) {
+    dispatch(registrarFallo({ mensaje: resultado.mensaje, codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos.usuario;
 });
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    registrarFallo(state, action: PayloadAction<{ mensaje: string; codigo: number }>) {
+      state.error = action.payload.mensaje;
+      state.codigoError = action.payload.codigo;
+    },
+    restaurarToken(state, action: PayloadAction<string>) {
+      state.estado = 'cargando';
+      state.token = action.payload;
+      state.error = null;
+      state.codigoError = null;
+    },
+    sesionExpirada(state) {
+      state.estado = 'error';
+      state.token = null;
+      state.usuario = null;
+      state.error = 'Tu sesión expiró. Volvé a iniciar sesión.';
+      state.codigoError = 401;
+    },
     cerrarSesion(state) {
       state.estado = 'inicial';
       state.token = null;
       state.usuario = null;
       state.error = null;
+      state.codigoError = null;
     },
   },
   extraReducers: (builder) => {
@@ -125,38 +101,42 @@ const authSlice = createSlice({
       .addCase(iniciarSesion.pending, (state) => {
         state.estado = 'cargando';
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(iniciarSesion.fulfilled, (state, action) => {
         state.estado = 'listo';
         state.token = action.payload.token;
         state.usuario = action.payload.usuario;
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(iniciarSesion.rejected, (state, action) => {
         state.estado = 'error';
         state.token = null;
         state.usuario = null;
-        state.error =
-          action.payload ?? 'Ocurrió un error inesperado al iniciar sesión.';
+        state.error = action.payload ?? 'Ocurrió un error inesperado al iniciar sesión.';
       })
       .addCase(obtenerSesionActual.pending, (state) => {
         state.estado = 'cargando';
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(obtenerSesionActual.fulfilled, (state, action) => {
         state.estado = 'listo';
         state.usuario = action.payload;
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(obtenerSesionActual.rejected, (state, action) => {
         state.estado = 'error';
         state.token = null;
         state.usuario = null;
-        state.error =
-          action.payload ?? 'No se pudo validar la sesión actual.';
+        state.error = action.payload ?? 'No se pudo validar la sesión actual.';
       });
   },
 });
 
-export const { cerrarSesion } = authSlice.actions;
+export const { registrarFallo, restaurarToken, sesionExpirada, cerrarSesion } =
+  authSlice.actions;
+
 export const authReducer = authSlice.reducer;

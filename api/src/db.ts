@@ -50,6 +50,7 @@ export function crearBaseDeDatos(
     password: config.password ?? base.password,
     database: config.database ?? base.database,
     connectionLimit: config.connectionLimit ?? base.connectionLimit,
+    charset: 'utf8mb4',
     waitForConnections: true,
     queueLimit: 0,
     namedPlaceholders: false,

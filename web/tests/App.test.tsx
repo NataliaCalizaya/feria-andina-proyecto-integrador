@@ -1,19 +1,14 @@
-import { render, screen } from '@testing-library/react';
-import { Provider } from 'react-redux';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { App } from '../src/App';
-import { crearStore } from '../src/store';
+import { renderizarApp } from './ayudas';
 
 describe('App', () => {
-  it('renderiza el encabezado principal de Feria Andina', () => {
-    render(
-      <Provider store={crearStore()}>
-        <App />
-      </Provider>,
-    );
+  it('muestra el login y la marca de Feria Andina cuando no hay sesión', () => {
+    renderizarApp();
 
     expect(
-      screen.getByRole('heading', { name: 'Feria Andina' }),
+      screen.getByRole('heading', { name: 'Ingresá a Feria Andina' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Feria Andina' })).toBeInTheDocument();
   });
 });

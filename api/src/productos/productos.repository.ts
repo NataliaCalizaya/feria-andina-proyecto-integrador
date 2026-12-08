@@ -13,6 +13,7 @@ interface FilaProducto extends RowDataPacket {
   nombre: string;
   precio: number;
   stock: number;
+  imagen_url: string | null;
 }
 
 function mapearProducto(fila: FilaProducto): Producto {
@@ -22,6 +23,7 @@ function mapearProducto(fila: FilaProducto): Producto {
     nombre: fila.nombre,
     precio: fila.precio,
     stock: fila.stock,
+    imagenUrl: fila.imagen_url,
   };
 }
 
@@ -33,7 +35,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
       if (filtro.cooperativaId !== undefined) {
         const [filas] = await db.query<FilaProducto[]>(
           `
-            SELECT id, cooperativa_id, nombre, precio, stock
+            SELECT id, cooperativa_id, nombre, precio, stock, imagen_url
             FROM productos
             WHERE cooperativa_id = ?
             ORDER BY id ASC
@@ -46,7 +48,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
 
       const [filas] = await db.query<FilaProducto[]>(
         `
-          SELECT id, cooperativa_id, nombre, precio, stock
+          SELECT id, cooperativa_id, nombre, precio, stock, imagen_url
           FROM productos
           ORDER BY id ASC
           LIMIT ? OFFSET ?
@@ -59,7 +61,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
     async buscarPorId(id: number): Promise<Producto | null> {
       const [filas] = await db.execute<FilaProducto[]>(
         `
-          SELECT id, cooperativa_id, nombre, precio, stock
+          SELECT id, cooperativa_id, nombre, precio, stock, imagen_url
           FROM productos
           WHERE id = ?
           LIMIT 1
@@ -86,6 +88,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
         nombre: datos.nombre,
         precio: datos.precio,
         stock: datos.stock,
+        imagenUrl: null,
       };
     },
 

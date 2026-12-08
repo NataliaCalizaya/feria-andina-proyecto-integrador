@@ -1,106 +1,266 @@
-import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from './hooks';
-import { cerrarSesion, type RolUsuario } from './features/auth/authSlice';
-import { LoginForm } from './features/auth/LoginForm';
-import { PanelProductos } from './features/productos/PanelProductos';
-import { CatalogoPedido } from './features/pedidos/CatalogoPedido';
-import { GestionPedidos } from './features/pedidos/GestionPedidos';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { borrarToken, guardarToken, leerToken } from './api/sesion';
+import { Boton } from './componentes/Boton';
+import { EstadoVacio } from './componentes/EstadoVacio';
+import { Layout } from './componentes/Layout';
+import { RutaProtegida } from './componentes/RutaProtegida';
+import { SesionSinCooperativa } from './componentes/SesionSinCooperativa';
+import {
+  cerrarSesion,
+  obtenerSesionActual,
+  restaurarToken,
+} from './features/auth/authSlice';
+import { limpiarProductos } from './features/productos/productosSlice';
 import { limpiarPedidos } from './features/pedidos/pedidosSlice';
-import { PanelVentas } from './features/ventas/PanelVentas';
 import { limpiarVentas } from './features/ventas/ventasSlice';
-import styles from './App.module.css';
+import { useAppDispatch, useAppSelector } from './hooks';
+import {
+  hashDeVista,
+  parsearHash,
+  resolverVista,
+  useRuta,
+  type Vista,
+} from './navegacion';
+import { Login } from './paginas/Login';
+import { Catalogo } from './paginas/comprador/Catalogo';
+import { CarritoLateral } from './paginas/comprador/CarritoLateral';
+import { DetallePedido } from './paginas/pedidos/DetallePedido';
+import { ListaPedidos } from './paginas/pedidos/ListaPedidos';
+import { InicioCooperativa } from './paginas/cooperativa/InicioCooperativa';
+import { Productos } from './paginas/cooperativa/Productos';
+import { Ventas } from './paginas/cooperativa/Ventas';
+import './estilos/tokens.module.css';
+import './estilos/base.module.css';
 
-interface VistaRol {
-  rutaHash: string;
-  titulo: string;
-  descripcion: string;
+function pareceErrorSinCooperativa(mensaje: string | null): boolean {
+  if (mensaje === null) {
+    return false;
+  }
+  const texto = mensaje.toLowerCase();
+  const mencionaCooperativa = texto.includes('cooperativa');
+  const mencionaAsociacion =
+    texto.includes('asociad') ||
+    texto.includes('asignad') ||
+    texto.includes('sin cooperativa') ||
+    texto.includes('no tiene');
+  return mencionaCooperativa && mencionaAsociacion;
 }
 
-const VISTAS_POR_ROL: Record<RolUsuario, VistaRol> = {
-  cooperativa: {
-    rutaHash: '#/cooperativa',
-    titulo: 'Panel de Cooperativa',
-    descripcion:
-      'Administrá tu catálogo de productos con stock, pedidos recibidos y ventas.',
-  },
-  comprador: {
-    rutaHash: '#/comprador',
-    titulo: 'Catálogo de Comprador',
-    descripcion:
-      'Explorá los productos disponibles de las cooperativas y armá tu pedido.',
-  },
-};
+function PantallaNoEncontrada({ destino }: { destino: string }) {
+  return (
+    <EstadoVacio
+      titulo="No encontramos esta página"
+      descripcion="La dirección que abriste no existe o cambió de lugar."
+      accion={
+        <Boton variante="secundario" onClick={() => window.location.assign(destino)}>
+          Volver al inicio
+        </Boton>
+      }
+    />
+  );
+}
 
 export function App() {
   const dispatch = useAppDispatch();
-  const nombre = useAppSelector((state) => state.app.nombre);
+  const ruta = useRuta();
   const usuario = useAppSelector((state) => state.auth.usuario);
+  const token = useAppSelector((state) => state.auth.token);
+  const estadoAuth = useAppSelector((state) => state.auth.estado);
+  const codigoAuth = useAppSelector((state) => state.auth.codigoError);
 
+  const productosError = useAppSelector((state) => state.productos.error);
+  const pedidosError = useAppSelector((state) => state.pedidos.errorLista);
+  const detalleError = useAppSelector((state) => state.pedidos.errorDetalle);
+  const ventasError = useAppSelector((state) => state.ventas.error);
+  const carrito = useAppSelector((state) => state.pedidos.carrito);
+
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const restauracionIniciada = useRef(false);
+  const tokenInicial = useRef<string | null>(leerToken());
+
+  // Restaura la sesión guardada una sola vez al iniciar la aplicación.
   useEffect(() => {
-    const destino =
-      usuario === null ? '#/login' : VISTAS_POR_ROL[usuario.rol].rutaHash;
-    if (window.location.hash !== destino) {
-      window.location.hash = destino;
+    if (restauracionIniciada.current) {
+      return;
+    }
+    restauracionIniciada.current = true;
+
+    const tokenGuardado = tokenInicial.current;
+    if (tokenGuardado !== null) {
+      dispatch(restaurarToken(tokenGuardado));
+      void dispatch(obtenerSesionActual(tokenGuardado));
+    }
+  }, [dispatch]);
+
+  // Persiste el token mientras la sesión esté activa.
+  useEffect(() => {
+    if (token !== null && usuario !== null) {
+      guardarToken(token);
+    }
+  }, [token, usuario]);
+
+  // Ante un 401 se limpia el token local y se vuelve al login.
+  useEffect(() => {
+    if (codigoAuth === 401) {
+      borrarToken();
+      if (window.location.hash !== '#/login') {
+        window.location.hash = '#/login';
+      }
+    }
+  }, [codigoAuth]);
+
+  // Al iniciar sesión, resuelve la vista permitida para el rol y sincroniza el hash.
+  useEffect(() => {
+    if (usuario === null) {
+      return;
+    }
+
+    const actual = parsearHash(window.location.hash);
+    const resuelta = resolverVista(actual, usuario);
+    if (hashDeVista(actual) !== hashDeVista(resuelta)) {
+      window.location.hash = hashDeVista(resuelta);
     }
   }, [usuario]);
 
-  const vistaActiva =
-    usuario === null ? null : VISTAS_POR_ROL[usuario.rol];
+  // Al cambiar de sección, el carrito lateral se cierra.
+  useEffect(() => {
+    setCarritoAbierto(false);
+  }, [ruta.nombre]);
+
+  function manejarCerrarSesion(): void {
+    borrarToken();
+    dispatch(limpiarProductos());
+    dispatch(limpiarPedidos());
+    dispatch(limpiarVentas());
+    dispatch(cerrarSesion());
+    setCarritoAbierto(false);
+    window.location.hash = '#/login';
+  }
+
+  function manejarReintentarSinCooperativa(): void {
+    if (token !== null) {
+      void dispatch(obtenerSesionActual(token));
+      return;
+    }
+    manejarCerrarSesion();
+  }
+
+  const restaurando = estadoAuth === 'cargando' && usuario === null && token !== null;
+
+  const sinCooperativa =
+    usuario !== null &&
+    usuario.rol === 'cooperativa' &&
+    (usuario.cooperativaId === null ||
+      pareceErrorSinCooperativa(productosError) ||
+      pareceErrorSinCooperativa(pedidosError) ||
+      pareceErrorSinCooperativa(detalleError) ||
+      pareceErrorSinCooperativa(ventasError));
+
+  const vista = resolverVista(ruta, usuario);
+  const cantidadCarrito = carrito.reduce((total, item) => total + item.cantidad, 0);
+  const destinoInicio =
+    usuario === null ? '#/login' : usuario.rol === 'cooperativa' ? '#/cooperativa' : '#/comprador';
+
+  function renderizarVista(): ReactElement {
+    if (restaurando) {
+      return (
+        <EstadoVacio
+          titulo="Restaurando tu sesión"
+          descripcion="Estamos validando tus credenciales guardadas. Un momento..."
+        />
+      );
+    }
+
+    if (usuario === null || token === null) {
+      return <Login />;
+    }
+
+    if (sinCooperativa) {
+      return (
+        <SesionSinCooperativa
+          onReintentar={manejarReintentarSinCooperativa}
+          onCerrarSesion={manejarCerrarSesion}
+        />
+      );
+    }
+
+    const destinoNoEncontrada = destinoInicio;
+
+    switch (vista.nombre) {
+      case 'comprador-catalogo':
+        return (
+          <RutaProtegida usuario={usuario} rol="comprador">
+            <Catalogo token={token} onAbrirCarrito={() => setCarritoAbierto(true)} />
+          </RutaProtegida>
+        );
+      case 'comprador-pedidos':
+        return (
+          <RutaProtegida usuario={usuario} rol="comprador">
+            <ListaPedidos token={token} rol="comprador" />
+          </RutaProtegida>
+        );
+      case 'comprador-pedido':
+        return (
+          <RutaProtegida usuario={usuario} rol="comprador">
+            <DetallePedido token={token} pedidoId={vista.id} rol="comprador" />
+          </RutaProtegida>
+        );
+      case 'cooperativa-inicio':
+        return (
+          <RutaProtegida usuario={usuario} rol="cooperativa">
+            <InicioCooperativa usuario={usuario} />
+          </RutaProtegida>
+        );
+      case 'cooperativa-productos':
+        return (
+          <RutaProtegida usuario={usuario} rol="cooperativa">
+            <Productos token={token} />
+          </RutaProtegida>
+        );
+      case 'cooperativa-pedidos':
+        return (
+          <RutaProtegida usuario={usuario} rol="cooperativa">
+            <ListaPedidos token={token} rol="cooperativa" />
+          </RutaProtegida>
+        );
+      case 'cooperativa-pedido':
+        return (
+          <RutaProtegida usuario={usuario} rol="cooperativa">
+            <DetallePedido token={token} pedidoId={vista.id} rol="cooperativa" />
+          </RutaProtegida>
+        );
+      case 'cooperativa-ventas':
+        return (
+          <RutaProtegida usuario={usuario} rol="cooperativa">
+            <Ventas token={token} />
+          </RutaProtegida>
+        );
+      default:
+        return <PantallaNoEncontrada destino={destinoNoEncontrada} />;
+    }
+  }
+
+  const vistaVisible: Vista = usuario === null ? { nombre: 'login' } : vista;
 
   return (
-    <main className={styles.contenedor}>
-      <header className={styles.encabezado}>
-        <h1 className={styles.titulo}>{nombre}</h1>
-        <p className={styles.subtitulo}>
-          Gestión de catálogo, stock y pedidos para cooperativas artesanales.
-        </p>
-      </header>
+    <>
+      <Layout
+        usuario={usuario}
+        vista={vistaVisible}
+        cantidadCarrito={cantidadCarrito}
+        onAbrirCarrito={() => setCarritoAbierto(true)}
+        onCerrarSesion={manejarCerrarSesion}
+      >
+        {renderizarVista()}
+      </Layout>
 
-      {usuario === null || vistaActiva === null ? (
-        <LoginForm />
-      ) : (
-        <>
-          <section className={styles.panelSesion} aria-label="Sesión activa">
-            <p role="status" className={styles.resumenSesion}>
-              Sesión iniciada como <strong>{usuario.email}</strong> (rol:{' '}
-              <strong>{usuario.rol}</strong>
-              {usuario.cooperativaId !== null
-                ? `, cooperativa #${usuario.cooperativaId}`
-                : ''}
-              ).
-            </p>
-            <button
-              type="button"
-              className={styles.botonSalir}
-              onClick={() => {
-                dispatch(limpiarPedidos());
-                dispatch(limpiarVentas());
-                dispatch(cerrarSesion());
-              }}
-            >
-              Cerrar sesión
-            </button>
-          </section>
-
-          <section
-            className={styles.panelRol}
-            aria-labelledby="titulo-vista-rol"
-          >
-            <h2 id="titulo-vista-rol" className={styles.tituloRol}>
-              {vistaActiva.titulo}
-            </h2>
-            <p className={styles.descripcionRol}>{vistaActiva.descripcion}</p>
-            {usuario.rol === 'cooperativa' && (
-              <>
-                <PanelProductos />
-                <GestionPedidos />
-                <PanelVentas />
-              </>
-            )}
-            {usuario.rol === 'comprador' && <CatalogoPedido />}
-          </section>
-        </>
+      {usuario !== null && usuario.rol === 'comprador' && token !== null && (
+        <CarritoLateral
+          abierto={carritoAbierto}
+          token={token}
+          onCerrar={() => setCarritoAbierto(false)}
+        />
       )}
-    </main>
+    </>
   );
 }

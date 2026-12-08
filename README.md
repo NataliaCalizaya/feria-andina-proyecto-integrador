@@ -12,11 +12,12 @@ Aplicación full-stack para gestión de catálogo, stock, pedidos y ventas de la
 ```text
 Feria-Andina-Integrador/
 ├── .github/workflows/ci.yml     # Pipeline de build y tests para api/ y web/
-├── docker-compose.yml           # Servicio MySQL 8.4 con esquema y seed iniciales
+├── docker-compose.yml           # Servicio MySQL 8.4 con esquema, seed inicial y datos demo
 ├── api/                         # API REST Express + MySQL
 │   ├── sql/
 │   │   ├── 01-schema.sql        # Tablas InnoDB del MVP (RF1–RF5)
-│   │   └── 02-seed.sql          # Datos y usuarios demo para desarrollo local
+│   │   ├── 02-seed.sql          # Datos y usuarios demo para desarrollo local
+│   │   └── 03-demo.sql          # Productos y pedidos demo para el frontend
 │   ├── src/
 │   │   ├── app.ts               # Configuración Express (/api/health, /auth, /productos, /pedidos, /ventas)
 │   │   ├── db.ts                # Pool de conexiones MySQL (mysql2/promise)
@@ -56,14 +57,14 @@ Feria-Andina-Integrador/
    cp .env.example .env
    ```
 
-2. Levantar **MySQL 8.4** con Docker Compose (crea el esquema `api/sql/01-schema.sql` y el seed `api/sql/02-seed.sql` al inicializar el volumen):
+2. Levantar **MySQL 8.4** con Docker Compose (crea el esquema `api/sql/01-schema.sql`, el seed `api/sql/02-seed.sql` y los datos demo `api/sql/03-demo.sql` al inicializar el volumen):
    ```bash
-   docker compose up -d
+   docker compose up -d --wait
    ```
    Para reiniciar la base desde cero (borrando el volumen):
    ```bash
    docker compose down -v
-   docker compose up -d
+   docker compose up -d --wait
    ```
 
 3. Instalar dependencias, compilar y correr tests del **back-end (`api/`)**:
@@ -82,6 +83,7 @@ Feria-Andina-Integrador/
    - Usuarios demo (`api/sql/02-seed.sql`):
      - Cooperativa: `coop@feriaandina.org` / `coop1234`
      - Comprador: `comprador@feriaandina.org` / `compra1234`
+       (único comprador demo; todos los pedidos de ejemplo son suyos)
 
 4. Instalar dependencias, compilar y correr tests del **front-end (`web/`)**:
    ```bash
@@ -91,6 +93,33 @@ Feria-Andina-Integrador/
    npm --prefix web run dev
    ```
    - Aplicación web: `http://localhost:5173` (con proxy `/api` hacia `http://localhost:3001`).
+   - Navegación por hash:
+     - `#/login`
+     - Comprador: `#/comprador`, `#/comprador/pedidos`, `#/comprador/pedidos/:id`
+     - Cooperativa: `#/cooperativa`, `#/cooperativa/productos`, `#/cooperativa/pedidos`, `#/cooperativa/pedidos/:id`, `#/cooperativa/ventas`
+
+### Datos demo para el frontend
+
+`api/sql/03-demo.sql` agrega 16 productos y 14 pedidos de ejemplo
+(9 entregados, 4 preparados y 1 recibido) para que el catálogo, los pedidos
+y el panel de ventas tengan contenido. Los scripts de inicialización solo se
+ejecutan cuando el volumen de MySQL está vacío, por lo que para aplicarlos en
+una base ya existente hay que recrearla (borra los datos locales):
+
+```bash
+docker compose down -v
+docker compose up -d --wait
+```
+
+Verificación rápida:
+
+```bash
+docker compose exec -T mysql sh -c \
+  'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" \
+  -e "SELECT COUNT(*) AS productos FROM productos; SELECT estado, COUNT(*) AS cantidad FROM pedidos GROUP BY estado;"'
+```
+
+Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `recibido`.
 
 ---
 
@@ -99,18 +128,18 @@ Feria-Andina-Integrador/
 ## Equipo y roles
 | Persona | Rol(es) | Herramienta de IA principal |
 |---|---|---|
-| _Completar_ | _Completar_ | _Completar_ |
-| _Completar_ | _Completar_ | _Completar_ |
-| _Completar_ | _Completar_ | _Completar_ |
+| Sebastián (sebamiranda) | Tech lead · Backend y QA de HU01 y HU02 | Antigravity con gemini y opencode con Deepseek |
+| Bruno (brunoarga) | DevOps · Backend y QA de HU03 y HU05 | Antigravity con gemini y opencode con Deepseek  |
+| Natalia (NataliaCalizaya) |  Backend y QA de HU04 · Frontend y QA de la tarea 6 | Antigravity con gemini y opencode con Deepseek  |
 
 ## Backlog priorizado
 | # | Historia (link al issue) | Estimación | Responsable | Sprint | Estado |
 |---|---|---|---|---|---|
-| 1 | HU01 Iniciar sesión con rol (_link pendiente_) | M | _Completar_ | 1 | En verificación |
+| 1 | [HU01 Iniciar sesión con rol](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/1) | M | _Completar_ | 1 | En verificación |
 | 2 | [HU02 Gestionar productos y stock](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/2) | M | Sebastián | 1 | En revisión |
-| 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | En verificación |
-| 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | En verificación |
-| 5 | HU05 Consultar panel de ventas (_link pendiente_) | L | _Completar_ | 2 | En verificación |
+| 3 | [HU03 Armar y confirmar pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/3) | M | _Completar_ | 1 | En verificación |
+| 4 | [HU04 Cambiar estado del pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/4) | S | _Completar_ | 2 | En verificación |
+| 5 | [HU05 Consultar panel de ventas](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/5) | L | _Completar_ | 2 | En verificación |
 
 ## Sprints
 - **Sprint 1** (del … al …): HU01, HU02 y HU03. Objetivo: un comprador inicia sesión y confirma un pedido con stock validado.
@@ -163,4 +192,6 @@ Una historia se cierra cuando todos sus criterios de usabilidad y mantenibilidad
 ## Documentación adicional
 - Contrato OpenAPI: [docs/openapi.yaml](docs/openapi.yaml)
 - Plan técnico por iteraciones: [docs/plan.md](docs/plan.md)
+- Bitácora de uso de IA: [docs/bitacora.md](docs/bitacora.md)
+- Impacto del uso de IA: [docs/impacto.md](docs/impacto.md)
 - Reglas para agentes y equipo: [AGENTS.md](AGENTS.md)

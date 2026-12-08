@@ -1,5 +1,7 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { EstadoCarga } from '../auth/authSlice';
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { solicitarApi } from '../../api/cliente';
+import type { EstadoCarga } from '../../dominio';
+import { sesionExpirada } from '../auth/authSlice';
 
 export interface Producto {
   id: number;
@@ -7,6 +9,7 @@ export interface Producto {
   nombre: string;
   precio: number;
   stock: number;
+  imagenUrl: string | null;
 }
 
 export interface DatosProductoForm {
@@ -25,216 +28,241 @@ interface RespuestaProductoApi {
   producto: Producto;
 }
 
-interface RespuestaErrorApi {
-  error?: unknown;
-}
-
 export interface EstadoProductos {
   estado: EstadoCarga;
   items: Producto[];
   error: string | null;
+  codigoError: number | null;
+  pagina: number;
+  limite: number;
+  haySiguiente: boolean;
+  ultimaSolicitud: string | null;
+  guardando: boolean;
+  errorFormulario: string | null;
+  codigoFormulario: number | null;
+  eliminandoId: number | null;
+  errorEliminacion: string | null;
+  codigoEliminacion: number | null;
 }
 
 const initialState: EstadoProductos = {
   estado: 'inicial',
   items: [],
   error: null,
+  codigoError: null,
+  pagina: 1,
+  limite: 20,
+  haySiguiente: false,
+  ultimaSolicitud: null,
+  guardando: false,
+  errorFormulario: null,
+  codigoFormulario: null,
+  eliminandoId: null,
+  errorEliminacion: null,
+  codigoEliminacion: null,
 };
 
-async function leerMensajeError(
-  respuesta: Response,
-  fallback: string,
-): Promise<string> {
-  try {
-    const datos = (await respuesta.json()) as RespuestaErrorApi;
-    if (typeof datos.error === 'string' && datos.error.trim().length > 0) {
-      return datos.error;
-    }
-  } catch {
-    // Respuesta no JSON.
-  }
-  return fallback;
-}
-
 export const listarProductos = createAsyncThunk<
-  Producto[],
-  { token: string },
+  RespuestaProductosApi,
+  { token: string; pagina: number; limite: number },
   { rejectValue: string }
->('productos/listar', async ({ token }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/productos', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+>('productos/listar', async ({ token, pagina, limite }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaProductosApi>(
+    `/api/productos?pagina=${pagina}&limite=${limite}`,
+    { token },
+  );
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudieron cargar los productos.',
-      );
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const datos = (await respuesta.json()) as RespuestaProductosApi;
-    return datos.productos;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(
+      registrarCodigoErrorProductos({ alcance: 'listado', codigo: resultado.codigo }),
+    );
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos;
 });
 
 export const crearProducto = createAsyncThunk<
   Producto,
   { token: string; datos: DatosProductoForm },
   { rejectValue: string }
->('productos/crear', async ({ token, datos }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/productos', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(datos),
-    });
+>('productos/crear', async ({ token, datos }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaProductoApi>('/api/productos', {
+    metodo: 'POST',
+    token,
+    cuerpo: datos,
+  });
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudo crear el producto.',
-      );
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const cuerpo = (await respuesta.json()) as RespuestaProductoApi;
-    return cuerpo.producto;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(
+      registrarCodigoErrorProductos({ alcance: 'formulario', codigo: resultado.codigo }),
+    );
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos.producto;
 });
 
 export const actualizarProducto = createAsyncThunk<
   Producto,
   { token: string; id: number; datos: Partial<DatosProductoForm> },
   { rejectValue: string }
->('productos/actualizar', async ({ token, id, datos }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch(`/api/productos/${id}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(datos),
-    });
+>('productos/actualizar', async ({ token, id, datos }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaProductoApi>(`/api/productos/${id}`, {
+    metodo: 'PATCH',
+    token,
+    cuerpo: datos,
+  });
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudo actualizar el producto.',
-      );
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const cuerpo = (await respuesta.json()) as RespuestaProductoApi;
-    return cuerpo.producto;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(
+      registrarCodigoErrorProductos({ alcance: 'formulario', codigo: resultado.codigo }),
+    );
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos.producto;
 });
 
 export const eliminarProducto = createAsyncThunk<
   number,
   { token: string; id: number },
   { rejectValue: string }
->('productos/eliminar', async ({ token, id }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch(`/api/productos/${id}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+>('productos/eliminar', async ({ token, id }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<{ eliminado: boolean; id: number }>(
+    `/api/productos/${id}`,
+    { metodo: 'DELETE', token },
+  );
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudo eliminar el producto.',
-      );
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    return id;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(
+      registrarCodigoErrorProductos({ alcance: 'eliminacion', codigo: resultado.codigo }),
+    );
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return id;
 });
+
+export type AlcanceErrorProductos = 'listado' | 'formulario' | 'eliminacion';
 
 const productosSlice = createSlice({
   name: 'productos',
   initialState,
   reducers: {
-    limpiarProductos(state) {
-      state.estado = 'inicial';
-      state.items = [];
-      state.error = null;
+    limpiarProductos() {
+      return initialState;
+    },
+    registrarCodigoErrorProductos(
+      state,
+      action: PayloadAction<{ alcance: AlcanceErrorProductos; codigo: number }>,
+    ) {
+      const { alcance, codigo } = action.payload;
+      if (alcance === 'listado') {
+        state.codigoError = codigo;
+        return;
+      }
+      if (alcance === 'formulario') {
+        state.codigoFormulario = codigo;
+        return;
+      }
+      state.codigoEliminacion = codigo;
+    },
+    limpiarFormularioProducto(state) {
+      state.errorFormulario = null;
+      state.codigoFormulario = null;
+    },
+    limpiarEliminacionProducto(state) {
+      state.errorEliminacion = null;
+      state.codigoEliminacion = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(listarProductos.pending, (state) => {
+      .addCase(listarProductos.pending, (state, action) => {
         state.estado = 'cargando';
         state.error = null;
+        state.codigoError = null;
+        state.ultimaSolicitud = action.meta.requestId;
       })
       .addCase(listarProductos.fulfilled, (state, action) => {
+        if (state.ultimaSolicitud !== action.meta.requestId) {
+          return;
+        }
         state.estado = 'listo';
-        state.items = action.payload;
+        state.items = action.payload.productos;
+        state.pagina = action.payload.pagina;
+        state.limite = action.payload.limite;
+        state.haySiguiente = action.payload.productos.length === action.payload.limite;
       })
       .addCase(listarProductos.rejected, (state, action) => {
+        if (state.ultimaSolicitud !== action.meta.requestId) {
+          return;
+        }
         state.estado = 'error';
         state.error = action.payload ?? 'Error al cargar productos.';
       })
       .addCase(crearProducto.pending, (state) => {
-        state.estado = 'cargando';
-        state.error = null;
+        state.guardando = true;
+        state.errorFormulario = null;
+        state.codigoFormulario = null;
       })
       .addCase(crearProducto.fulfilled, (state, action) => {
-        state.estado = 'listo';
-        state.items.push(action.payload);
+        state.guardando = false;
+        state.items = [...state.items, action.payload];
       })
       .addCase(crearProducto.rejected, (state, action) => {
-        state.estado = 'error';
-        state.error = action.payload ?? 'Error al crear producto.';
+        state.guardando = false;
+        state.errorFormulario = action.payload ?? 'Error al crear producto.';
       })
       .addCase(actualizarProducto.pending, (state) => {
-        state.estado = 'cargando';
-        state.error = null;
+        state.guardando = true;
+        state.errorFormulario = null;
+        state.codigoFormulario = null;
       })
       .addCase(actualizarProducto.fulfilled, (state, action) => {
-        state.estado = 'listo';
-        const indice = state.items.findIndex(
-          (item) => item.id === action.payload.id,
+        state.guardando = false;
+        state.items = state.items.map((item) =>
+          item.id === action.payload.id ? action.payload : item,
         );
-        if (indice !== -1) {
-          state.items[indice] = action.payload;
-        }
       })
       .addCase(actualizarProducto.rejected, (state, action) => {
-        state.estado = 'error';
-        state.error = action.payload ?? 'Error al actualizar producto.';
+        state.guardando = false;
+        state.errorFormulario = action.payload ?? 'Error al actualizar producto.';
       })
-      .addCase(eliminarProducto.pending, (state) => {
-        state.estado = 'cargando';
-        state.error = null;
+      .addCase(eliminarProducto.pending, (state, action) => {
+        state.eliminandoId = action.meta.arg.id;
+        state.errorEliminacion = null;
+        state.codigoEliminacion = null;
       })
       .addCase(eliminarProducto.fulfilled, (state, action) => {
-        state.estado = 'listo';
+        state.eliminandoId = null;
         state.items = state.items.filter((item) => item.id !== action.payload);
       })
       .addCase(eliminarProducto.rejected, (state, action) => {
-        state.estado = 'error';
-        state.error = action.payload ?? 'Error al eliminar producto.';
+        state.eliminandoId = null;
+        state.errorEliminacion = action.payload ?? 'Error al eliminar producto.';
       });
   },
 });
 
-export const { limpiarProductos } = productosSlice.actions;
+export const {
+  limpiarProductos,
+  limpiarFormularioProducto,
+  limpiarEliminacionProducto,
+  registrarCodigoErrorProductos,
+} = productosSlice.actions;
+
 export const productosReducer = productosSlice.reducer;

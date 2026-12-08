@@ -1,0 +1,54 @@
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid transparent;
+  border-left-width: 3px;
+  border-radius: var(--radio-sm);
+}
+
+.texto {
+  font-size: var(--texto-sm);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.error {
+  border-color: #e4c6c1;
+  border-left-color: var(--color-peligro);
+  background-color: var(--color-peligro-suave);
+  color: #5f2a24;
+}
+
+.sesion {
+  border-color: var(--color-borde-fuerte);
+  border-left-color: var(--color-texto-secundario);
+  background-color: var(--color-superficie-alt);
+  color: var(--color-texto);
+}
+
+.permisos {
+  border-color: #e8d5ae;
+  border-left-color: var(--color-advertencia);
+  background-color: var(--color-advertencia-suave);
+  color: #5f4512;
+}
+
+.conflicto {
+  border-color: #e8d5ae;
+  border-left-color: var(--color-advertencia);
+  background-color: var(--color-advertencia-suave);
+  color: #5f4512;
+}
+
+.noEncontrado {
+  border-color: var(--color-borde);
+  border-left-color: var(--color-borde-fuerte);
+  background-color: var(--color-superficie-alt);
+  color: var(--color-texto-secundario);
+}

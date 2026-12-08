@@ -1,0 +1,42 @@
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio-full);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.neutral {
+  border-color: var(--color-borde-fuerte);
+  background-color: var(--color-superficie-alt);
+  color: var(--color-texto-secundario);
+}
+
+.acento {
+  border-color: #e2c8bc;
+  background-color: var(--color-acento-suave);
+  color: var(--color-acento);
+}
+
+.exito {
+  border-color: #cfdcc9;
+  background-color: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+
+.advertencia {
+  border-color: #e8d5ae;
+  background-color: var(--color-advertencia-suave);
+  color: var(--color-advertencia);
+}
+
+.peligro {
+  border-color: #e4c6c1;
+  background-color: var(--color-peligro-suave);
+  color: var(--color-peligro);
+}

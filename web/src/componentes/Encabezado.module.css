@@ -1,0 +1,134 @@
+.encabezado {
+  border-bottom: var(--borde-fino);
+  background-color: var(--color-fondo);
+}
+
+.aviso {
+  padding: var(--espacio-2) var(--padding-lateral);
+  border-bottom: var(--borde-fino);
+  background-color: var(--color-superficie-alt);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espacio-5);
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: var(--espacio-4) var(--padding-lateral);
+}
+
+.marca {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lg);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navegacion {
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navegacion::-webkit-scrollbar {
+  display: none;
+}
+
+.enlace {
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid transparent;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.enlace:hover {
+  color: var(--color-texto);
+}
+
+.activo {
+  border-bottom-color: var(--color-texto);
+  color: var(--color-texto);
+}
+
+.cuenta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+}
+
+.sesion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
+}
+
+.correo {
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+}
+
+.rol {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+@media (max-width: 1023px) {
+  .barra {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'marca cuenta'
+      'navegacion navegacion';
+    row-gap: var(--espacio-3);
+  }
+
+  .marca {
+    grid-area: marca;
+  }
+
+  .cuenta {
+    grid-area: cuenta;
+  }
+
+  .navegacion {
+    grid-area: navegacion;
+    justify-content: flex-start;
+  }
+
+  .sesion {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .aviso {
+    display: none;
+  }
+
+  .barra {
+    padding-top: var(--espacio-3);
+    padding-bottom: var(--espacio-2);
+  }
+
+  .navegacion {
+    gap: var(--espacio-4);
+  }
+}
