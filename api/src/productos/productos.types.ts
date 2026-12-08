@@ -1,0 +1,49 @@
+export interface Producto {
+  id: number;
+  cooperativaId: number;
+  nombre: string;
+  precio: number;
+  stock: number;
+}
+
+export interface CrearProductoInput {
+  cooperativaId: number;
+  nombre: string;
+  precio: number;
+  stock: number;
+}
+
+export interface ActualizarProductoInput {
+  nombre?: string;
+  precio?: number;
+  stock?: number;
+}
+
+export interface FiltroProductos {
+  cooperativaId?: number;
+  pagina: number;
+  limite: number;
+}
+
+export interface RespuestaProductos {
+  productos: Producto[];
+  pagina: number;
+  limite: number;
+}
+
+export interface RespuestaProducto {
+  producto: Producto;
+}
+
+export interface RespuestaEliminacion {
+  eliminado: boolean;
+  id: number;
+}
+
+export interface ProductosRepository {
+  listar(filtro: FiltroProductos): Promise<Producto[]>;
+  buscarPorId(id: number): Promise<Producto | null>;
+  crear(datos: CrearProductoInput): Promise<Producto>;
+  actualizar(id: number, datos: ActualizarProductoInput): Promise<Producto | null>;
+  eliminar(id: number): Promise<boolean>;
+}

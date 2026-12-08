@@ -5,6 +5,9 @@ import { crearAuthRepositoryMySql } from './auth/auth.repository.js';
 import { crearAuthRouter } from './auth/auth.router.js';
 import type { AuthRepository } from './auth/auth.types.js';
 import { manejarErrores } from './middlewares/error.middleware.js';
+import { crearProductosRepositoryMySql } from './productos/productos.repository.js';
+import { crearProductosRouter } from './productos/productos.router.js';
+import type { ProductosRepository } from './productos/productos.types.js';
 
 export interface RespuestaHealth {
   ok: boolean;
@@ -13,6 +16,7 @@ export interface RespuestaHealth {
 
 export interface OpcionesApp {
   authRepository?: AuthRepository;
+  productosRepository?: ProductosRepository;
   authSecret?: string;
 }
 
@@ -21,6 +25,8 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
   app.use(express.json());
 
   const authRepository = opciones.authRepository ?? crearAuthRepositoryMySql(db);
+  const productosRepository =
+    opciones.productosRepository ?? crearProductosRepositoryMySql(db);
   const authSecret = opciones.authSecret ?? obtenerSecretoAuth();
 
   app.get('/api/health', (_req: Request, res: Response<RespuestaHealth>): void => {
@@ -31,6 +37,7 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
   });
 
   app.use('/api/auth', crearAuthRouter(authRepository, authSecret));
+  app.use('/api/productos', crearProductosRouter(productosRepository, authSecret));
 
   app.use(manejarErrores);
 

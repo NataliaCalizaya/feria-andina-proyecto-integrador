@@ -1,0 +1,157 @@
+.panel {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #1c1917;
+}
+
+.formulario {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.75rem;
+  background-color: #fafaf9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.etiqueta {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #292524;
+}
+
+.entrada {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  color: #1c1917;
+  background-color: #ffffff;
+}
+
+.alerta {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.estado {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #78716c;
+}
+
+.vacio {
+  margin: 0;
+  color: #57534e;
+  font-size: 0.95rem;
+}
+
+.accionesForm,
+.accionesItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.botonPrimario,
+.botonSecundario,
+.botonPeligro {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonPrimario {
+  border: none;
+  background-color: #b45309;
+  color: #ffffff;
+}
+
+.botonSecundario {
+  border: 1px solid #d6d3d1;
+  background-color: #ffffff;
+  color: #1c1917;
+}
+
+.botonPeligro {
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  width: 100%;
+}
+
+.tarjetaProducto {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.infoProducto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nombreProducto {
+  margin: 0;
+  font-size: 1rem;
+  color: #1c1917;
+}
+
+.detalleProducto {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #57534e;
+}
+
+.sinStock {
+  color: #991b1b;
+}
