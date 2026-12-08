@@ -1,0 +1,103 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.encabezado {
+  padding-bottom: var(--espacio-5);
+  border-bottom: var(--borde-fino);
+}
+
+.sobreTitulo {
+  margin-bottom: var(--espacio-3);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.titulo {
+  font-size: var(--texto-2xl);
+}
+
+.titulo em {
+  font-style: italic;
+  color: var(--color-acento);
+}
+
+.descripcion {
+  max-width: 66ch;
+  margin-top: var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.descripcion strong {
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.accesos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espacio-4);
+}
+
+.acceso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+  border: var(--borde-fino);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-superficie);
+  text-decoration: none;
+  transition:
+    border-color var(--transicion-rapida),
+    transform var(--transicion-rapida);
+}
+
+.acceso:hover {
+  border-color: var(--color-borde-fuerte);
+  transform: translateY(-2px);
+}
+
+.accesoTitulo {
+  font-size: var(--texto-lg);
+}
+
+.accesoDescripcion {
+  flex: 1;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.accesoEnlace {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-acento);
+}
+
+.nota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-5);
+  border-left: 3px solid var(--color-acento);
+  background-color: var(--color-acento-suave);
+}
+
+.notaEtiqueta {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-acento);
+}
+
+.notaTexto {
+  max-width: 72ch;
+  font-size: var(--texto-sm);
+  color: #5c3324;
+}

@@ -91,6 +91,10 @@ Feria-Andina-Integrador/
    npm --prefix web run dev
    ```
    - Aplicación web: `http://localhost:5173` (con proxy `/api` hacia `http://localhost:3001`).
+   - Navegación por hash:
+     - `#/login`
+     - Comprador: `#/comprador`, `#/comprador/pedidos`, `#/comprador/pedidos/:id`
+     - Cooperativa: `#/cooperativa`, `#/cooperativa/productos`, `#/cooperativa/pedidos`, `#/cooperativa/pedidos/:id`, `#/cooperativa/ventas`
 
 ---
 

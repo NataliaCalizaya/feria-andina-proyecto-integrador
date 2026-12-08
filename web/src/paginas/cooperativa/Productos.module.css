@@ -1,0 +1,158 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.encabezado {
+  padding-bottom: var(--espacio-5);
+  border-bottom: var(--borde-fino);
+}
+
+.sobreTitulo {
+  margin-bottom: var(--espacio-3);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.titulo {
+  font-size: var(--texto-2xl);
+}
+
+.titulo em {
+  font-style: italic;
+  color: var(--color-acento);
+}
+
+.descripcion {
+  max-width: 64ch;
+  margin-top: var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.diseno {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-6);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: var(--borde-fino);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-superficie);
+  align-self: start;
+}
+
+.formularioEncabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding-bottom: var(--espacio-3);
+  border-bottom: var(--borde-fino);
+}
+
+.subtitulo {
+  font-size: var(--texto-lg);
+}
+
+.listado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.celdaProducto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.nombreProducto {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-base);
+}
+
+.idProducto {
+  font-size: var(--texto-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.celdaStock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+}
+
+.detalleStock {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.accionesFila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.confirmacionTexto {
+  font-size: var(--texto-sm);
+}
+
+.confirmacionAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+@media (min-width: 960px) {
+  .diseno {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .formulario {
+    position: sticky;
+    top: var(--espacio-5);
+  }
+}
+
+@media (max-width: 479px) {
+  .formulario {
+    padding: var(--espacio-4);
+  }
+
+  .accionesFila {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .accionesFila > * {
+    width: 100%;
+  }
+
+  .confirmacionAcciones {
+    flex-direction: column;
+  }
+
+  .confirmacionAcciones > * {
+    width: 100%;
+  }
+}

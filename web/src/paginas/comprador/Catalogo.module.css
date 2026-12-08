@@ -1,0 +1,128 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  padding-bottom: var(--espacio-5);
+  border-bottom: var(--borde-fino);
+}
+
+.sobreTitulo {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+  margin-bottom: var(--espacio-3);
+}
+
+.titulo {
+  font-size: var(--texto-2xl);
+}
+
+.titulo em {
+  font-style: italic;
+  color: var(--color-acento);
+}
+
+.descripcion {
+  max-width: 54ch;
+  margin-top: var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-6) var(--espacio-5);
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radio-sm);
+  transition: transform var(--transicion-media);
+}
+
+.tarjeta:hover .marcador {
+  transform: scale(1.01);
+}
+
+.inicial {
+  font-family: var(--fuente-titulos);
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  color: rgba(31, 29, 27, 0.55);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  padding-top: var(--espacio-4);
+}
+
+.nombre {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lg);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.procedencia {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.precio {
+  font-size: var(--texto-base);
+  color: var(--color-texto);
+  margin-bottom: var(--espacio-2);
+}
+
+.stock {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+@media (min-width: 480px) {
+  .grilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .grilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .encabezado {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

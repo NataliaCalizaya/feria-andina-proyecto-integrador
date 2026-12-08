@@ -3,10 +3,12 @@
   createSlice,
   type PayloadAction,
 } from '@reduxjs/toolkit';
-import type { EstadoCarga } from '../auth/authSlice';
+import { solicitarApi } from '../../api/cliente';
+import type { EstadoCarga, EstadoPedido } from '../../dominio';
 import type { Producto } from '../productos/productosSlice';
+import { sesionExpirada } from '../auth/authSlice';
 
-export type EstadoPedido = 'recibido' | 'preparado' | 'entregado';
+export type { EstadoPedido };
 
 export interface ItemCarrito {
   productoId: number;
@@ -17,7 +19,7 @@ export interface ItemCarrito {
   cantidad: number;
 }
 
-export interface ItemPedidoConfirmado {
+export interface ItemPedido {
   id: number;
   productoId: number;
   nombre: string;
@@ -26,157 +28,155 @@ export interface ItemPedidoConfirmado {
   subtotal: number;
 }
 
-export interface PedidoConfirmado {
+export interface Pedido {
   id: number;
   cooperativaId: number;
   compradorId: number;
   estado: EstadoPedido;
   creadoEn: string;
-  items: ItemPedidoConfirmado[];
+  items: ItemPedido[];
   total: number;
 }
 
 interface RespuestaPedidoApi {
-  pedido: PedidoConfirmado;
+  pedido: Pedido;
 }
 
 interface RespuestaPedidosApi {
-  pedidos: PedidoConfirmado[];
+  pedidos: Pedido[];
   pagina: number;
   limite: number;
-}
-
-interface RespuestaErrorApi {
-  error?: unknown;
 }
 
 export interface EstadoPedidos {
   carrito: ItemCarrito[];
   estado: EstadoCarga;
   error: string | null;
-  ultimoPedido: PedidoConfirmado | null;
-  gestion: PedidoConfirmado[];
-  estadoGestion: EstadoCarga;
-  errorGestion: string | null;
+  codigoError: number | null;
+  ultimoPedido: Pedido | null;
+  lista: Pedido[];
+  estadoLista: EstadoCarga;
+  errorLista: string | null;
+  codigoLista: number | null;
+  pagina: number;
+  limite: number;
+  haySiguiente: boolean;
+  ultimaSolicitudLista: string | null;
+  detalle: Pedido | null;
+  estadoDetalle: EstadoCarga;
+  errorDetalle: string | null;
+  codigoDetalle: number | null;
   cambiandoEstadoId: number | null;
+  errorCambioEstado: string | null;
+  codigoCambioEstado: number | null;
 }
 
 const initialState: EstadoPedidos = {
   carrito: [],
   estado: 'inicial',
   error: null,
+  codigoError: null,
   ultimoPedido: null,
-  gestion: [],
-  estadoGestion: 'inicial',
-  errorGestion: null,
+  lista: [],
+  estadoLista: 'inicial',
+  errorLista: null,
+  codigoLista: null,
+  pagina: 1,
+  limite: 20,
+  haySiguiente: false,
+  ultimaSolicitudLista: null,
+  detalle: null,
+  estadoDetalle: 'inicial',
+  errorDetalle: null,
+  codigoDetalle: null,
   cambiandoEstadoId: null,
+  errorCambioEstado: null,
+  codigoCambioEstado: null,
 };
 
-async function leerMensajeError(
-  respuesta: Response,
-  fallback: string,
-): Promise<string> {
-  try {
-    const datos = (await respuesta.json()) as RespuestaErrorApi;
-    if (typeof datos.error === 'string' && datos.error.trim().length > 0) {
-      return datos.error;
-    }
-  } catch {
-    // Respuesta no JSON.
-  }
-  return fallback;
-}
-
 export const confirmarPedido = createAsyncThunk<
-  PedidoConfirmado,
+  Pedido,
   { token: string; items: Array<{ productoId: number; cantidad: number }> },
   { rejectValue: string }
->('pedidos/confirmar', async ({ token, items }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/pedidos', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ items }),
-    });
+>('pedidos/confirmar', async ({ token, items }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaPedidoApi>('/api/pedidos', {
+    metodo: 'POST',
+    token,
+    cuerpo: { items },
+  });
 
-    if (!respuesta.ok) {
-      const fallback =
-        respuesta.status === 409
-          ? 'No hay stock suficiente para confirmar el pedido.'
-          : 'No se pudo confirmar el pedido.';
-      const mensaje = await leerMensajeError(respuesta, fallback);
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const cuerpo = (await respuesta.json()) as RespuestaPedidoApi;
-    return cuerpo.pedido;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(registrarCodigoErrorPedidos({ alcance: 'confirmacion', codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos.pedido;
 });
 
-export const listarPedidosGestion = createAsyncThunk<
-  PedidoConfirmado[],
-  { token: string },
+export const listarPedidos = createAsyncThunk<
+  RespuestaPedidosApi,
+  { token: string; pagina: number; limite: number },
   { rejectValue: string }
->('pedidos/listarGestion', async ({ token }, { rejectWithValue }) => {
-  try {
-    const respuesta = await fetch('/api/pedidos?pagina=1&limite=20', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+>('pedidos/listar', async ({ token, pagina, limite }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaPedidosApi>(
+    `/api/pedidos?pagina=${pagina}&limite=${limite}`,
+    { token },
+  );
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudieron cargar los pedidos.',
-      );
-      return rejectWithValue(mensaje);
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const cuerpo = (await respuesta.json()) as RespuestaPedidosApi;
-    return cuerpo.pedidos;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(registrarCodigoErrorPedidos({ alcance: 'lista', codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos;
+});
+
+export const obtenerPedido = createAsyncThunk<
+  Pedido,
+  { token: string; id: number },
+  { rejectValue: string }
+>('pedidos/obtener', async ({ token, id }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaPedidoApi>(`/api/pedidos/${id}`, { token });
+
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
+    }
+    dispatch(registrarCodigoErrorPedidos({ alcance: 'detalle', codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
+  }
+
+  return resultado.datos.pedido;
 });
 
 export const cambiarEstadoPedido = createAsyncThunk<
-  PedidoConfirmado,
+  Pedido,
   { token: string; pedidoId: number; estado: EstadoPedido },
   { rejectValue: string }
->(
-  'pedidos/cambiarEstado',
-  async ({ token, pedidoId, estado }, { rejectWithValue }) => {
-    try {
-      const respuesta = await fetch(`/api/pedidos/${pedidoId}/estado`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ estado }),
-      });
+>('pedidos/cambiarEstado', async ({ token, pedidoId, estado }, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaPedidoApi>(
+    `/api/pedidos/${pedidoId}/estado`,
+    { metodo: 'PATCH', token, cuerpo: { estado } },
+  );
 
-      if (!respuesta.ok) {
-        const mensaje = await leerMensajeError(
-          respuesta,
-          'No se pudo actualizar el estado del pedido.',
-        );
-        return rejectWithValue(mensaje);
-      }
-
-      const cuerpo = (await respuesta.json()) as RespuestaPedidoApi;
-      return cuerpo.pedido;
-    } catch {
-      return rejectWithValue('No se pudo conectar con el servidor.');
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-  },
-);
+    dispatch(registrarCodigoErrorPedidos({ alcance: 'cambio', codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
+  }
+
+  return resultado.datos.pedido;
+});
+
+export type AlcanceErrorPedidos = 'confirmacion' | 'lista' | 'detalle' | 'cambio';
 
 const pedidosSlice = createSlice({
   name: 'pedidos',
@@ -189,23 +189,18 @@ const pedidosSlice = createSlice({
       }
 
       const cooperativaActual = state.carrito[0]?.cooperativaId;
-      if (
-        cooperativaActual !== undefined &&
-        cooperativaActual !== producto.cooperativaId
-      ) {
-        state.error =
-          'Un pedido solo puede incluir productos de una misma cooperativa.';
+      if (cooperativaActual !== undefined && cooperativaActual !== producto.cooperativaId) {
+        state.error = `Tu pedido ya incluye productos de la Cooperativa #${cooperativaActual}. Para pedir de otra cooperativa, confirmá este pedido o vaciá el carrito.`;
+        state.codigoError = null;
         return;
       }
 
       state.error = null;
       state.ultimoPedido = null;
 
-      const existente = state.carrito.find(
-        (item) => item.productoId === producto.id,
-      );
+      const existente = state.carrito.find((item) => item.productoId === producto.id);
       if (existente) {
-        existente.cantidad += 1;
+        existente.cantidad = Math.min(existente.cantidad + 1, producto.stock);
         existente.stockDisponible = producto.stock;
         existente.precio = producto.precio;
         return;
@@ -226,9 +221,7 @@ const pedidosSlice = createSlice({
       action: PayloadAction<{ productoId: number; cantidad: number }>,
     ) {
       const { productoId, cantidad } = action.payload;
-      const item = state.carrito.find(
-        (entrada) => entrada.productoId === productoId,
-      );
+      const item = state.carrito.find((entrada) => entrada.productoId === productoId);
       if (!item) {
         return;
       }
@@ -239,24 +232,50 @@ const pedidosSlice = createSlice({
 
       item.cantidad = cantidad;
       state.error = null;
+      state.codigoError = null;
     },
 
     quitarDelCarrito(state, action: PayloadAction<number>) {
-      state.carrito = state.carrito.filter(
-        (item) => item.productoId !== action.payload,
-      );
+      state.carrito = state.carrito.filter((item) => item.productoId !== action.payload);
       state.error = null;
+      state.codigoError = null;
     },
 
-    limpiarPedidos(state) {
+    limpiarCarrito(state) {
       state.carrito = [];
-      state.estado = 'inicial';
       state.error = null;
+      state.codigoError = null;
+      state.estado = 'inicial';
       state.ultimoPedido = null;
-      state.gestion = [];
-      state.estadoGestion = 'inicial';
-      state.errorGestion = null;
-      state.cambiandoEstadoId = null;
+    },
+
+    limpiarErroresCarrito(state) {
+      state.error = null;
+      state.codigoError = null;
+    },
+
+    registrarCodigoErrorPedidos(
+      state,
+      action: PayloadAction<{ alcance: AlcanceErrorPedidos; codigo: number }>,
+    ) {
+      const { alcance, codigo } = action.payload;
+      if (alcance === 'confirmacion') {
+        state.codigoError = codigo;
+        return;
+      }
+      if (alcance === 'lista') {
+        state.codigoLista = codigo;
+        return;
+      }
+      if (alcance === 'detalle') {
+        state.codigoDetalle = codigo;
+        return;
+      }
+      state.codigoCambioEstado = codigo;
+    },
+
+    limpiarPedidos() {
+      return initialState;
     },
   },
   extraReducers: (builder) => {
@@ -264,49 +283,72 @@ const pedidosSlice = createSlice({
       .addCase(confirmarPedido.pending, (state) => {
         state.estado = 'cargando';
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(confirmarPedido.fulfilled, (state, action) => {
         state.estado = 'listo';
         state.ultimoPedido = action.payload;
         state.carrito = [];
         state.error = null;
+        state.codigoError = null;
       })
       .addCase(confirmarPedido.rejected, (state, action) => {
-        // Ante error (incluyendo 409 por falta de stock), se mantiene el carrito intacto.
+        // Ante 409 por stock, el carrito se conserva intacto.
         state.estado = 'error';
         state.error = action.payload ?? 'No se pudo confirmar el pedido.';
       })
-      .addCase(listarPedidosGestion.pending, (state) => {
-        state.estadoGestion = 'cargando';
-        state.errorGestion = null;
+      .addCase(listarPedidos.pending, (state, action) => {
+        state.estadoLista = 'cargando';
+        state.errorLista = null;
+        state.codigoLista = null;
+        state.ultimaSolicitudLista = action.meta.requestId;
       })
-      .addCase(listarPedidosGestion.fulfilled, (state, action) => {
-        state.estadoGestion = 'listo';
-        state.gestion = action.payload;
+      .addCase(listarPedidos.fulfilled, (state, action) => {
+        if (state.ultimaSolicitudLista !== action.meta.requestId) {
+          return;
+        }
+        state.estadoLista = 'listo';
+        state.lista = action.payload.pedidos;
+        state.pagina = action.payload.pagina;
+        state.limite = action.payload.limite;
+        state.haySiguiente = action.payload.pedidos.length === action.payload.limite;
       })
-      .addCase(listarPedidosGestion.rejected, (state, action) => {
-        state.estadoGestion = 'error';
-        state.errorGestion =
-          action.payload ?? 'No se pudieron cargar los pedidos.';
+      .addCase(listarPedidos.rejected, (state, action) => {
+        if (state.ultimaSolicitudLista !== action.meta.requestId) {
+          return;
+        }
+        state.estadoLista = 'error';
+        state.errorLista = action.payload ?? 'No se pudieron cargar los pedidos.';
+      })
+      .addCase(obtenerPedido.pending, (state) => {
+        state.estadoDetalle = 'cargando';
+        state.errorDetalle = null;
+        state.codigoDetalle = null;
+        state.detalle = null;
+      })
+      .addCase(obtenerPedido.fulfilled, (state, action) => {
+        state.estadoDetalle = 'listo';
+        state.detalle = action.payload;
+      })
+      .addCase(obtenerPedido.rejected, (state, action) => {
+        state.estadoDetalle = 'error';
+        state.errorDetalle = action.payload ?? 'No se pudo cargar el pedido.';
       })
       .addCase(cambiarEstadoPedido.pending, (state, action) => {
         state.cambiandoEstadoId = action.meta.arg.pedidoId;
-        state.errorGestion = null;
+        state.errorCambioEstado = null;
+        state.codigoCambioEstado = null;
       })
       .addCase(cambiarEstadoPedido.fulfilled, (state, action) => {
         state.cambiandoEstadoId = null;
-        state.estadoGestion = 'listo';
-        const indice = state.gestion.findIndex(
-          (pedido) => pedido.id === action.payload.id,
+        state.detalle = action.payload;
+        state.lista = state.lista.map((pedido) =>
+          pedido.id === action.payload.id ? action.payload : pedido,
         );
-        if (indice !== -1) {
-          state.gestion[indice] = action.payload;
-        }
       })
       .addCase(cambiarEstadoPedido.rejected, (state, action) => {
         state.cambiandoEstadoId = null;
-        state.estadoGestion = 'error';
-        state.errorGestion =
+        state.errorCambioEstado =
           action.payload ?? 'No se pudo actualizar el estado del pedido.';
       });
   },
@@ -316,6 +358,10 @@ export const {
   agregarAlCarrito,
   actualizarCantidadCarrito,
   quitarDelCarrito,
+  limpiarCarrito,
+  limpiarErroresCarrito,
   limpiarPedidos,
+  registrarCodigoErrorPedidos,
 } = pedidosSlice.actions;
+
 export const pedidosReducer = pedidosSlice.reducer;

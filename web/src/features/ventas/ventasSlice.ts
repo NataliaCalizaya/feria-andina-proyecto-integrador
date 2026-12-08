@@ -1,5 +1,7 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { EstadoCarga } from '../auth/authSlice';
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { solicitarApi } from '../../api/cliente';
+import type { EstadoCarga } from '../../dominio';
+import { sesionExpirada } from '../auth/authSlice';
 
 export interface VentaPorProducto {
   productoId: number;
@@ -27,93 +29,83 @@ interface RespuestaResumenVentasApi {
   resumen: ResumenVentas;
 }
 
-interface RespuestaErrorApi {
-  error?: unknown;
-}
-
 export interface EstadoVentas {
   estado: EstadoCarga;
   resumen: ResumenVentas | null;
   error: string | null;
+  codigoError: number | null;
+  ultimaSolicitud: string | null;
 }
 
 const initialState: EstadoVentas = {
   estado: 'inicial',
   resumen: null,
   error: null,
+  codigoError: null,
+  ultimaSolicitud: null,
 };
-
-async function leerMensajeError(
-  respuesta: Response,
-  fallback: string,
-): Promise<string> {
-  try {
-    const datos = (await respuesta.json()) as RespuestaErrorApi;
-    if (typeof datos.error === 'string' && datos.error.trim().length > 0) {
-      return datos.error;
-    }
-  } catch {
-    // Respuesta no JSON.
-  }
-  return fallback;
-}
 
 export const obtenerResumenVentas = createAsyncThunk<
   ResumenVentas,
   { token: string; mes?: string },
   { rejectValue: string }
->('ventas/obtenerResumen', async ({ token, mes }, { rejectWithValue }) => {
-  try {
-    const query =
-      mes !== undefined && mes.trim().length > 0
-        ? `?mes=${encodeURIComponent(mes.trim())}`
-        : '';
-    const respuesta = await fetch(`/api/ventas/resumen${query}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+>('ventas/obtenerResumen', async ({ token, mes }, { dispatch, rejectWithValue }) => {
+  const limpio = mes?.trim() ?? '';
+  const consulta = limpio.length > 0 ? `?mes=${encodeURIComponent(limpio)}` : '';
 
-    if (!respuesta.ok) {
-      const mensaje = await leerMensajeError(
-        respuesta,
-        'No se pudo cargar el panel de ventas.',
-      );
-      return rejectWithValue(mensaje);
+  const resultado = await solicitarApi<RespuestaResumenVentasApi>(
+    `/api/ventas/resumen${consulta}`,
+    { token },
+  );
+
+  if (!resultado.ok) {
+    if (resultado.codigo === 401) {
+      dispatch(sesionExpirada());
     }
-
-    const cuerpo = (await respuesta.json()) as RespuestaResumenVentasApi;
-    return cuerpo.resumen;
-  } catch {
-    return rejectWithValue('No se pudo conectar con el servidor.');
+    dispatch(registrarCodigoErrorVentas(resultado.codigo));
+    return rejectWithValue(resultado.mensaje);
   }
+
+  return resultado.datos.resumen;
 });
 
 const ventasSlice = createSlice({
   name: 'ventas',
   initialState,
   reducers: {
-    limpiarVentas(state) {
-      state.estado = 'inicial';
-      state.resumen = null;
-      state.error = null;
+    limpiarVentas() {
+      return initialState;
+    },
+    registrarCodigoErrorVentas(state, action: PayloadAction<number>) {
+      state.codigoError = action.payload;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(obtenerResumenVentas.pending, (state) => {
+      .addCase(obtenerResumenVentas.pending, (state, action) => {
         state.estado = 'cargando';
         state.error = null;
+        state.codigoError = null;
+        state.ultimaSolicitud = action.meta.requestId;
       })
       .addCase(obtenerResumenVentas.fulfilled, (state, action) => {
+        if (state.ultimaSolicitud !== action.meta.requestId) {
+          return;
+        }
         state.estado = 'listo';
         state.resumen = action.payload;
         state.error = null;
       })
       .addCase(obtenerResumenVentas.rejected, (state, action) => {
+        if (state.ultimaSolicitud !== action.meta.requestId) {
+          return;
+        }
         state.estado = 'error';
         state.error = action.payload ?? 'Error al cargar el panel de ventas.';
       });
   },
 });
 
-export const { limpiarVentas } = ventasSlice.actions;
+export const { limpiarVentas, registrarCodigoErrorVentas } = ventasSlice.actions;
+
 export const ventasReducer = ventasSlice.reducer;

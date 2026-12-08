@@ -1,0 +1,81 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--altura-control);
+  padding: 0 var(--espacio-5);
+  border: 1px solid transparent;
+  border-radius: var(--radio-sm);
+  font-family: var(--fuente-cuerpo);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    color var(--transicion-rapida);
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primario {
+  background-color: var(--color-acento);
+  border-color: var(--color-acento);
+  color: #ffffff;
+}
+
+.primario:hover:not(:disabled) {
+  background-color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+}
+
+.secundario {
+  background-color: transparent;
+  border-color: var(--color-borde-fuerte);
+  color: var(--color-texto);
+}
+
+.secundario:hover:not(:disabled) {
+  border-color: var(--color-texto);
+}
+
+.fantasma {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-texto-secundario);
+  padding: 0 var(--espacio-2);
+}
+
+.fantasma:hover:not(:disabled) {
+  color: var(--color-texto);
+}
+
+.peligro {
+  background-color: transparent;
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.peligro:hover:not(:disabled) {
+  background-color: var(--color-peligro-suave);
+}
+
+.normal {
+  min-height: var(--altura-control);
+}
+
+.compacto {
+  min-height: 36px;
+  padding: 0 var(--espacio-4);
+}
+
+.anchoCompleto {
+  width: 100%;
+}

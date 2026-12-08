@@ -1,0 +1,103 @@
+/*
+ * Estilos base globales. Se importan una sola vez desde App.tsx.
+ */
+:global(*),
+:global(*::before),
+:global(*::after) {
+  box-sizing: border-box;
+}
+
+:global(html) {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+:global(body) {
+  margin: 0;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-cuerpo);
+  font-size: var(--texto-base);
+  line-height: var(--interlineado-cuerpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+:global(#root) {
+  min-height: 100vh;
+}
+
+:global(h1) {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  line-height: var(--interlineado-titulos);
+}
+
+:global(h2) {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  line-height: var(--interlineado-titulos);
+}
+
+:global(h3) {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  line-height: var(--interlineado-titulos);
+}
+
+:global(h4) {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  line-height: var(--interlineado-titulos);
+}
+
+:global(p) {
+  margin: 0;
+}
+
+:global(ul),
+:global(ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:global(a) {
+  color: inherit;
+}
+
+:global(button) {
+  font: inherit;
+}
+
+:global(img),
+:global(svg) {
+  display: block;
+  max-width: 100%;
+}
+
+:global(table) {
+  border-collapse: collapse;
+}
+
+:global(:focus-visible) {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html) {
+    scroll-behavior: auto;
+  }
+
+  :global(*),
+  :global(*::before),
+  :global(*::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
