@@ -1,5 +1,7 @@
 -- Datos iniciales de ejemplo para desarrollo local en Docker
 
+SET NAMES utf8mb4;
+
 INSERT IGNORE INTO cooperativas (id, nombre) VALUES
   (1, 'Tejedoras del Valle'),
   (2, 'Cerámica de la Puna');

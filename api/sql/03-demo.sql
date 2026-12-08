@@ -5,6 +5,8 @@
 -- Todos los pedidos pertenecen al comprador demo (id = 2) y a la cooperativa 1,
 -- de modo que los paneles de pedidos y ventas tengan contenido realista.
 
+SET NAMES utf8mb4;
+
 INSERT IGNORE INTO productos (id, cooperativa_id, nombre, precio, stock) VALUES
   (1001, 1, 'Ruana de lana de oveja', 98000, 6),
   (1002, 1, 'Faja tejida con guardas andinas', 12500, 24),

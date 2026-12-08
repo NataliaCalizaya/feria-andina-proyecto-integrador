@@ -1,6 +1,8 @@
 -- Esquema relacional de Feria Andina (MVP RF1–RF5)
 -- Motor: MySQL 8.4 (InnoDB + utf8mb4 + integridad referencial)
 
+SET NAMES utf8mb4;
+
 CREATE TABLE IF NOT EXISTS cooperativas (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(120) NOT NULL,

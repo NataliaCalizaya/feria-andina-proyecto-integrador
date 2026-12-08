@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## Corrección de codificación UTF-8
+
+### Corregido
+- Base de datos: `SET NAMES utf8mb4;` al inicio de `01-schema.sql`, `02-seed.sql` y `03-demo.sql` para que los acentos se importen sin doble codificación (`cerámica`, `pompón`, `rústica`, `algodón`, etc.).
+- API: el pool de `mysql2` ahora declara `charset: 'utf8mb4'` de forma explícita.
+- Datos: recrear el volumen con `docker compose down -v && docker compose up -d --wait` reimporta los scripts corregidos.
+
 ## Datos demo para el frontend
 
 ### Agregado
