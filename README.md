@@ -75,6 +75,7 @@ Feria-Andina-Integrador/
    - RF1: `POST /api/auth/login` y `GET /api/auth/me`
    - RF2: `GET /api/productos`, `POST /api/productos`, `PATCH /api/productos/:id`, `DELETE /api/productos/:id`
    - RF3: `POST /api/pedidos` y `GET /api/pedidos/:id`
+   - RF4: `GET /api/pedidos` y `PATCH /api/pedidos/:id/estado`
    - Usuarios demo (`api/sql/02-seed.sql`):
      - Cooperativa: `coop@feriaandina.org` / `coop1234`
      - Comprador: `comprador@feriaandina.org` / `compra1234`
@@ -105,7 +106,7 @@ Feria-Andina-Integrador/
 | 1 | HU01 Iniciar sesión con rol (_link pendiente_) | M | _Completar_ | 1 | En verificación |
 | 2 | [HU02 Gestionar productos y stock](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/2) | M | Sebastián | 1 | En revisión |
 | 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | En verificación |
-| 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | Pendiente |
+| 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | En verificaci?n |
 | 5 | HU05 Consultar panel de ventas (_link pendiente_) | L | _Completar_ | 2 | Pendiente |
 
 ## Sprints
@@ -140,7 +141,7 @@ Feria-Andina-Integrador/
 | HU02 | Se puede listar, crear, editar y dar de baja sin desplazamiento horizontal | Manual en celular | Pendiente |
 | HU02, HU03 | Stock y cantidad abren el teclado numérico | Testing Library (atributo del campo) y manual en celular | Testing Library cumplido (pendiente verificación manual en celular) |
 | HU03 | Ante un 409 se avisa que falta stock sin vaciar el pedido | Testing Library | Cumplido |
-| HU04 | Se muestra el estado actual y se ofrece solo el siguiente | Testing Library | Pendiente |
+| HU04 | Se muestra el estado actual y se ofrece solo el siguiente | Testing Library | Cumplido |
 | HU05 | Los totales se leen sin zoom, con texto al 100 % del tamaño base o más | Manual en celular | Pendiente |
 
 ## Evaluación de mantenibilidad

@@ -1,0 +1,125 @@
+﻿.bloque {
+  background-color: #ffffff;
+  border: 1px solid #d8e6dd;
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tituloBloque {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #234130;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  margin: 0;
+}
+
+.tarjeta {
+  border: 1px solid #e3ece7;
+  border-radius: 10px;
+  padding: 0.75rem;
+  background-color: #fbfefd;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.encabezadoPedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 1rem;
+  color: #1f3528;
+}
+
+.estadoPedido {
+  margin: 0;
+  color: #2f5e45;
+  font-size: 0.95rem;
+}
+
+.detalle {
+  margin: 0;
+  color: #3d4a44;
+  font-size: 0.95rem;
+}
+
+.items {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #3d4a44;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.itemDetalle {
+  font-size: 0.92rem;
+}
+
+.botonAccion {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background-color: #2f5e45;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonAccion:hover {
+  background-color: #264c38;
+}
+
+.botonAccion:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.entregado {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background-color: #eef7f2;
+  color: #2f5e45;
+  font-weight: 600;
+}
+
+.alerta {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background-color: #fdecea;
+  color: #8a1f17;
+  border: 1px solid #f5c6c2;
+}
+
+.estado {
+  margin: 0;
+  color: #4a5a53;
+}
+
+.vacio {
+  margin: 0;
+  color: #5a6a63;
+}

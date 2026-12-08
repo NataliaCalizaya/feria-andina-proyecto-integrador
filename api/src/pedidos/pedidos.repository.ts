@@ -1,10 +1,11 @@
-import type { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+﻿import type { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { ErrorAplicacion } from '../middlewares/error.middleware.js';
 import {
   calcularTotalPedido,
   type CrearPedidoInput,
   type EstadoPedido,
   type ItemPedido,
+  type ListarPedidosFiltro,
   type Pedido,
   type PedidosRepository,
 } from './pedidos.types.js';
@@ -35,6 +36,43 @@ interface FilaItemPedido extends RowDataPacket {
 
 function normalizarFechaIso(valor: Date | string): string {
   return valor instanceof Date ? valor.toISOString() : String(valor);
+}
+
+async function cargarItemsDePedido(
+  db: Pick<Pool, 'execute'>,
+  pedidoId: number,
+): Promise<ItemPedido[]> {
+  const [filasItems] = await db.execute<FilaItemPedido[]>(
+    `
+      SELECT pi.id, pi.producto_id, p.nombre, pi.cantidad, pi.precio_unitario
+      FROM pedido_items pi
+      INNER JOIN productos p ON p.id = pi.producto_id
+      WHERE pi.pedido_id = ?
+      ORDER BY pi.id ASC
+    `,
+    [pedidoId],
+  );
+
+  return filasItems.map((fila) => ({
+    id: fila.id,
+    productoId: fila.producto_id,
+    nombre: fila.nombre,
+    cantidad: fila.cantidad,
+    precioUnitario: fila.precio_unitario,
+    subtotal: fila.cantidad * fila.precio_unitario,
+  }));
+}
+
+function mapearPedido(filaPedido: FilaPedido, items: ItemPedido[]): Pedido {
+  return {
+    id: filaPedido.id,
+    cooperativaId: filaPedido.cooperativa_id,
+    compradorId: filaPedido.comprador_id,
+    estado: filaPedido.estado,
+    creadoEn: normalizarFechaIso(filaPedido.creado_en),
+    items,
+    total: calcularTotalPedido(items),
+  };
 }
 
 export function crearPedidosRepositoryMySql(db: Pool): PedidosRepository {
@@ -194,35 +232,68 @@ export function crearPedidosRepositoryMySql(db: Pool): PedidosRepository {
         return null;
       }
 
-      const [filasItems] = await db.execute<FilaItemPedido[]>(
+      const items = await cargarItemsDePedido(db, id);
+      return mapearPedido(filaPedido, items);
+    },
+
+    async listar(filtro: ListarPedidosFiltro): Promise<Pedido[]> {
+      const offset = (filtro.pagina - 1) * filtro.limite;
+      const condiciones: string[] = [];
+      const parametros: number[] = [];
+
+      if (filtro.cooperativaId !== undefined) {
+        condiciones.push('cooperativa_id = ?');
+        parametros.push(filtro.cooperativaId);
+      }
+
+      if (filtro.compradorId !== undefined) {
+        condiciones.push('comprador_id = ?');
+        parametros.push(filtro.compradorId);
+      }
+
+      const where =
+        condiciones.length > 0 ? `WHERE ${condiciones.join(' AND ')}` : '';
+      const limite = Number(filtro.limite);
+      const desplazamiento = Number(offset);
+
+      const [filasPedido] = await db.execute<FilaPedido[]>(
         `
-          SELECT pi.id, pi.producto_id, p.nombre, pi.cantidad, pi.precio_unitario
-          FROM pedido_items pi
-          INNER JOIN productos p ON p.id = pi.producto_id
-          WHERE pi.pedido_id = ?
-          ORDER BY pi.id ASC
+          SELECT id, cooperativa_id, comprador_id, estado, creado_en
+          FROM pedidos
+          ${where}
+          ORDER BY id ASC
+          LIMIT ${limite} OFFSET ${desplazamiento}
         `,
-        [id],
+        parametros,
       );
 
-      const items: ItemPedido[] = filasItems.map((fila) => ({
-        id: fila.id,
-        productoId: fila.producto_id,
-        nombre: fila.nombre,
-        cantidad: fila.cantidad,
-        precioUnitario: fila.precio_unitario,
-        subtotal: fila.cantidad * fila.precio_unitario,
-      }));
+      const pedidos: Pedido[] = [];
+      for (const filaPedido of filasPedido) {
+        const items = await cargarItemsDePedido(db, filaPedido.id);
+        pedidos.push(mapearPedido(filaPedido, items));
+      }
 
-      return {
-        id: filaPedido.id,
-        cooperativaId: filaPedido.cooperativa_id,
-        compradorId: filaPedido.comprador_id,
-        estado: filaPedido.estado,
-        creadoEn: normalizarFechaIso(filaPedido.creado_en),
-        items,
-        total: calcularTotalPedido(items),
-      };
+      return pedidos;
+    },
+
+    async cambiarEstado(
+      id: number,
+      estado: EstadoPedido,
+    ): Promise<Pedido | null> {
+      const [resultado] = await db.execute<ResultSetHeader>(
+        `
+          UPDATE pedidos
+          SET estado = ?
+          WHERE id = ?
+        `,
+        [estado, id],
+      );
+
+      if (resultado.affectedRows !== 1) {
+        return null;
+      }
+
+      return this.buscarPorId(id);
     },
   };
 }

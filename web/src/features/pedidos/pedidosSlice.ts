@@ -1,4 +1,4 @@
-import {
+﻿import {
   createAsyncThunk,
   createSlice,
   type PayloadAction,
@@ -40,6 +40,12 @@ interface RespuestaPedidoApi {
   pedido: PedidoConfirmado;
 }
 
+interface RespuestaPedidosApi {
+  pedidos: PedidoConfirmado[];
+  pagina: number;
+  limite: number;
+}
+
 interface RespuestaErrorApi {
   error?: unknown;
 }
@@ -49,6 +55,10 @@ export interface EstadoPedidos {
   estado: EstadoCarga;
   error: string | null;
   ultimoPedido: PedidoConfirmado | null;
+  gestion: PedidoConfirmado[];
+  estadoGestion: EstadoCarga;
+  errorGestion: string | null;
+  cambiandoEstadoId: number | null;
 }
 
 const initialState: EstadoPedidos = {
@@ -56,6 +66,10 @@ const initialState: EstadoPedidos = {
   estado: 'inicial',
   error: null,
   ultimoPedido: null,
+  gestion: [],
+  estadoGestion: 'inicial',
+  errorGestion: null,
+  cambiandoEstadoId: null,
 };
 
 async function leerMensajeError(
@@ -103,6 +117,66 @@ export const confirmarPedido = createAsyncThunk<
     return rejectWithValue('No se pudo conectar con el servidor.');
   }
 });
+
+export const listarPedidosGestion = createAsyncThunk<
+  PedidoConfirmado[],
+  { token: string },
+  { rejectValue: string }
+>('pedidos/listarGestion', async ({ token }, { rejectWithValue }) => {
+  try {
+    const respuesta = await fetch('/api/pedidos?pagina=1&limite=20', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!respuesta.ok) {
+      const mensaje = await leerMensajeError(
+        respuesta,
+        'No se pudieron cargar los pedidos.',
+      );
+      return rejectWithValue(mensaje);
+    }
+
+    const cuerpo = (await respuesta.json()) as RespuestaPedidosApi;
+    return cuerpo.pedidos;
+  } catch {
+    return rejectWithValue('No se pudo conectar con el servidor.');
+  }
+});
+
+export const cambiarEstadoPedido = createAsyncThunk<
+  PedidoConfirmado,
+  { token: string; pedidoId: number; estado: EstadoPedido },
+  { rejectValue: string }
+>(
+  'pedidos/cambiarEstado',
+  async ({ token, pedidoId, estado }, { rejectWithValue }) => {
+    try {
+      const respuesta = await fetch(`/api/pedidos/${pedidoId}/estado`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ estado }),
+      });
+
+      if (!respuesta.ok) {
+        const mensaje = await leerMensajeError(
+          respuesta,
+          'No se pudo actualizar el estado del pedido.',
+        );
+        return rejectWithValue(mensaje);
+      }
+
+      const cuerpo = (await respuesta.json()) as RespuestaPedidoApi;
+      return cuerpo.pedido;
+    } catch {
+      return rejectWithValue('No se pudo conectar con el servidor.');
+    }
+  },
+);
 
 const pedidosSlice = createSlice({
   name: 'pedidos',
@@ -179,6 +253,10 @@ const pedidosSlice = createSlice({
       state.estado = 'inicial';
       state.error = null;
       state.ultimoPedido = null;
+      state.gestion = [];
+      state.estadoGestion = 'inicial';
+      state.errorGestion = null;
+      state.cambiandoEstadoId = null;
     },
   },
   extraReducers: (builder) => {
@@ -196,8 +274,40 @@ const pedidosSlice = createSlice({
       .addCase(confirmarPedido.rejected, (state, action) => {
         // Ante error (incluyendo 409 por falta de stock), se mantiene el carrito intacto.
         state.estado = 'error';
-        state.error =
-          action.payload ?? 'No se pudo confirmar el pedido.';
+        state.error = action.payload ?? 'No se pudo confirmar el pedido.';
+      })
+      .addCase(listarPedidosGestion.pending, (state) => {
+        state.estadoGestion = 'cargando';
+        state.errorGestion = null;
+      })
+      .addCase(listarPedidosGestion.fulfilled, (state, action) => {
+        state.estadoGestion = 'listo';
+        state.gestion = action.payload;
+      })
+      .addCase(listarPedidosGestion.rejected, (state, action) => {
+        state.estadoGestion = 'error';
+        state.errorGestion =
+          action.payload ?? 'No se pudieron cargar los pedidos.';
+      })
+      .addCase(cambiarEstadoPedido.pending, (state, action) => {
+        state.cambiandoEstadoId = action.meta.arg.pedidoId;
+        state.errorGestion = null;
+      })
+      .addCase(cambiarEstadoPedido.fulfilled, (state, action) => {
+        state.cambiandoEstadoId = null;
+        state.estadoGestion = 'listo';
+        const indice = state.gestion.findIndex(
+          (pedido) => pedido.id === action.payload.id,
+        );
+        if (indice !== -1) {
+          state.gestion[indice] = action.payload;
+        }
+      })
+      .addCase(cambiarEstadoPedido.rejected, (state, action) => {
+        state.cambiandoEstadoId = null;
+        state.estadoGestion = 'error';
+        state.errorGestion =
+          action.payload ?? 'No se pudo actualizar el estado del pedido.';
       });
   },
 });
