@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## Datos demo para el frontend
+
+### Agregado
+- Base de datos: `api/sql/03-demo.sql` con 16 productos adicionales y 14 pedidos de ejemplo (9 `entregado`, 4 `preparado` y 1 `recibido`) repartidos entre septiembre y diciembre de 2026, todos a nombre del comprador demo.
+- Docker: montaje de `03-demo.sql` en `docker-entrypoint-initdb.d` para que se aplique automáticamente al inicializar el volumen.
+- Documentación: README con la sección «Datos demo para el frontend», el flujo de reset (`docker compose down -v && docker compose up -d --wait`) y una consulta de verificación.
+- Documentación: nueva bitácora de uso de IA (`docs/bitacora.md`) y registro de impacto (`docs/impacto.md`).
+
 ## HU04 - Cambiar estado del pedido (#4)
 
 ### Agregado
