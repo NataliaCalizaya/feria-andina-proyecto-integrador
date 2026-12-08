@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './hooks';
 import { cerrarSesion, type RolUsuario } from './features/auth/authSlice';
 import { LoginForm } from './features/auth/LoginForm';
+import { PanelProductos } from './features/productos/PanelProductos';
 import styles from './App.module.css';
 
 interface VistaRol {

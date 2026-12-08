@@ -85,6 +85,185 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
 
+  /api/productos:
+    get:
+      tags: [Productos]
+      summary: Lista productos paginados (RF2)
+      description: >-
+        Si el usuario autenticado es cooperativa, devuelve únicamente sus
+        propios productos. Si es comprador, devuelve el catálogo público.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pagina
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limite
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Listado de productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProductos'
+        '400':
+          description: Parámetros de paginación inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+    post:
+      tags: [Productos]
+      summary: Crea un producto con stock para la cooperativa autenticada (RF2)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearProductoInput'
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProducto'
+        '400':
+          description: Datos inválidos (nombre vacío, precio o stock negativos o no enteros)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: Solo una cooperativa puede crear productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
+  /api/productos/{id}:
+    patch:
+      tags: [Productos]
+      summary: Edita un producto propio de la cooperativa (RF2)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarProductoInput'
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProducto'
+        '400':
+          description: Identificador o campos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: El producto pertenece a otra cooperativa o rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: Producto no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+    delete:
+      tags: [Productos]
+      summary: Da de baja un producto propio de la cooperativa (RF2)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Producto eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEliminacion'
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: El producto pertenece a otra cooperativa o rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: Producto no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: El producto tiene pedidos asociados y no puede eliminarse
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -165,3 +344,90 @@ components:
       properties:
         usuario:
           $ref: '#/components/schemas/UsuarioAutenticado'
+
+    Producto:
+      type: object
+      required: [id, cooperativaId, nombre, precio, stock]
+      properties:
+        id:
+          type: integer
+          example: 1
+        cooperativaId:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Poncho de lana de llama
+        precio:
+          type: integer
+          minimum: 0
+          example: 85000
+        stock:
+          type: integer
+          minimum: 0
+          example: 8
+
+    CrearProductoInput:
+      type: object
+      required: [nombre, precio, stock]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Poncho de lana de llama
+        precio:
+          type: integer
+          minimum: 0
+          example: 85000
+        stock:
+          type: integer
+          minimum: 0
+          example: 8
+
+    ActualizarProductoInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        precio:
+          type: integer
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
+
+    RespuestaProductos:
+      type: object
+      required: [productos, pagina, limite]
+      properties:
+        productos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Producto'
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 20
+
+    RespuestaProducto:
+      type: object
+      required: [producto]
+      properties:
+        producto:
+          $ref: '#/components/schemas/Producto'
+
+    RespuestaEliminacion:
+      type: object
+      required: [eliminado, id]
+      properties:
+        eliminado:
+          type: boolean
+          example: true
+        id:
+          type: integer
+          example: 1
