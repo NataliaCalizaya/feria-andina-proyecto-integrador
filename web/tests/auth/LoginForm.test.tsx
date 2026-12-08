@@ -44,23 +44,33 @@ describe('RF1 · Pantalla de login', () => {
   });
 
   it('inicia sesión como cooperativa, redirige a su panel y permite cerrar sesión', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          token: 'token-demo',
-          usuario: {
-            id: 1,
-            email: 'coop@feriaandina.org',
-            rol: 'cooperativa',
-            cooperativaId: 1,
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            token: 'token-demo',
+            usuario: {
+              id: 1,
+              email: 'coop@feriaandina.org',
+              rol: 'cooperativa',
+              cooperativaId: 1,
+            },
+          }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
           },
-        }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      ),
-    );
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ productos: [], pagina: 1, limite: 20 }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
 
     render(
       <Provider store={crearStore()}>

@@ -81,6 +81,7 @@ export function App() {
               {vistaActiva.titulo}
             </h2>
             <p className={styles.descripcionRol}>{vistaActiva.descripcion}</p>
+            {usuario.rol === 'cooperativa' && <PanelProductos />}
           </section>
         </>
       )}
