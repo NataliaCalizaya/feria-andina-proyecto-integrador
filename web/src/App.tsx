@@ -4,6 +4,7 @@ import { cerrarSesion, type RolUsuario } from './features/auth/authSlice';
 import { LoginForm } from './features/auth/LoginForm';
 import { PanelProductos } from './features/productos/PanelProductos';
 import { CatalogoPedido } from './features/pedidos/CatalogoPedido';
+import { GestionPedidos } from './features/pedidos/GestionPedidos';
 import { limpiarPedidos } from './features/pedidos/pedidosSlice';
 import styles from './App.module.css';
 
@@ -86,7 +87,12 @@ export function App() {
               {vistaActiva.titulo}
             </h2>
             <p className={styles.descripcionRol}>{vistaActiva.descripcion}</p>
-            {usuario.rol === 'cooperativa' && <PanelProductos />}
+            {usuario.rol === 'cooperativa' && (
+              <>
+                <PanelProductos />
+                <GestionPedidos />
+              </>
+            )}
             {usuario.rol === 'comprador' && <CatalogoPedido />}
           </section>
         </>

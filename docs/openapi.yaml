@@ -265,6 +265,55 @@ paths:
                 $ref: '#/components/schemas/ErrorApi'
 
   /api/pedidos:
+    get:
+      tags: [Pedidos]
+      summary: Lista pedidos aislados por usuario autenticado (RF4)
+      description: >-
+        Devuelve pedidos paginados. La cooperativa ve solo pedidos de su cooperativa
+        y el comprador ve solo los propios. Orden determinista por id ascendente.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limite
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Listado paginado de pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedidos'
+        '400':
+          description: Parámetros de paginación inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: La cuenta de cooperativa no tiene cooperativa asociada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
     post:
       tags: [Pedidos]
       summary: Crea y confirma un pedido descontando stock en una transacción (RF3)
@@ -363,6 +412,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
 
+
+  /api/pedidos/{id}/estado:
+    patch:
+      tags: [Pedidos]
+      summary: Cambia el estado de un pedido de la cooperativa (RF4)
+      description: >-
+        Solo disponible para la cooperativa dueña del pedido. La transición es
+        estricta: recibido -> preparado -> entregado. Cualquier otra transición
+        devuelve 409 Conflict.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambiarEstadoPedidoInput'
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedido'
+        '400':
+          description: Identificador o estado inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: Sin permisos o pedido de otra cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: Pedido no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: Transición de estado inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
 components:
   securitySchemes:
     bearerAuth:
@@ -554,6 +664,13 @@ components:
           items:
             $ref: '#/components/schemas/ItemPedidoInput'
 
+    CambiarEstadoPedidoInput:
+      type: object
+      required: [estado]
+      properties:
+        estado:
+          $ref: '#/components/schemas/EstadoPedido'
+
     ItemPedido:
       type: object
       required: [id, productoId, nombre, cantidad, precioUnitario, subtotal]
@@ -613,3 +730,18 @@ components:
       properties:
         pedido:
           $ref: '#/components/schemas/Pedido'
+
+    RespuestaPedidos:
+      type: object
+      required: [pedidos, pagina, limite]
+      properties:
+        pedidos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pedido'
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 20

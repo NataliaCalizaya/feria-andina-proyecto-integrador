@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+﻿import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Pool } from 'mysql2/promise';
 import type { Express } from 'express';
@@ -6,11 +6,18 @@ import { crearApp } from '../../src/app.js';
 import { crearBaseDeDatos } from '../../src/db.js';
 import { firmarToken } from '../../src/auth/auth.crypto.js';
 import { ErrorAplicacion } from '../../src/middlewares/error.middleware.js';
-import { validarItemsPedido } from '../../src/pedidos/pedidos.router.js';
+import {
+  validarCambioEstadoPedido,
+  validarItemsPedido,
+} from '../../src/pedidos/pedidos.router.js';
 import {
   calcularTotalPedido,
+  esTransicionEstadoValida,
+  obtenerSiguienteEstado,
   type CrearPedidoInput,
+  type EstadoPedido,
   type ItemPedido,
+  type ListarPedidosFiltro,
   type Pedido,
   type PedidosRepository,
 } from '../../src/pedidos/pedidos.types.js';
@@ -142,12 +149,48 @@ function crearRepositorioPedidosEnMemoria(productosIniciales: Producto[]): {
     async buscarPorId(id: number): Promise<Pedido | null> {
       return pedidos.find((p) => p.id === id) ?? null;
     },
+
+    async listar(filtro: ListarPedidosFiltro): Promise<Pedido[]> {
+      const filtrados = pedidos.filter((pedido) => {
+        if (
+          filtro.cooperativaId !== undefined &&
+          pedido.cooperativaId !== filtro.cooperativaId
+        ) {
+          return false;
+        }
+        if (
+          filtro.compradorId !== undefined &&
+          pedido.compradorId !== filtro.compradorId
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const inicio = (filtro.pagina - 1) * filtro.limite;
+      return filtrados
+        .slice()
+        .sort((a, b) => a.id - b.id)
+        .slice(inicio, inicio + filtro.limite);
+    },
+
+    async cambiarEstado(
+      id: number,
+      estado: EstadoPedido,
+    ): Promise<Pedido | null> {
+      const pedido = pedidos.find((p) => p.id === id);
+      if (!pedido) {
+        return null;
+      }
+      pedido.estado = estado;
+      return pedido;
+    },
   };
 
   return { repositorio, productos, pedidos };
 }
 
-describe('RF3 · Helpers de validación y totales de pedidos', () => {
+describe('RF3 - Helpers de validación y totales de pedidos', () => {
   it('calcula correctamente el total del pedido', () => {
     const total = calcularTotalPedido([
       { cantidad: 2, precioUnitario: 15000 },
@@ -183,7 +226,35 @@ describe('RF3 · Helpers de validación y totales de pedidos', () => {
   });
 });
 
-describe('RF3 · Endpoints de pedidos (/api/pedidos)', () => {
+describe('RF4 - Transiciones de estado de pedidos', () => {
+  it('permite solo la transición al siguiente estado', () => {
+    expect(obtenerSiguienteEstado('recibido')).toBe('preparado');
+    expect(obtenerSiguienteEstado('preparado')).toBe('entregado');
+    expect(obtenerSiguienteEstado('entregado')).toBeNull();
+
+    expect(esTransicionEstadoValida('recibido', 'preparado')).toBe(true);
+    expect(esTransicionEstadoValida('preparado', 'entregado')).toBe(true);
+  });
+
+  it('rechaza transiciones inválidas, saltos y retrocesos', () => {
+    expect(esTransicionEstadoValida('recibido', 'entregado')).toBe(false);
+    expect(esTransicionEstadoValida('preparado', 'recibido')).toBe(false);
+    expect(esTransicionEstadoValida('entregado', 'preparado')).toBe(false);
+    expect(esTransicionEstadoValida('recibido', 'recibido')).toBe(false);
+    expect(esTransicionEstadoValida('entregado', 'entregado')).toBe(false);
+  });
+
+  it('valida el payload de cambio de estado', () => {
+    expect(validarCambioEstadoPedido({ estado: 'preparado' })).toBe('preparado');
+    expect(validarCambioEstadoPedido({ estado: 'entregado' })).toBe('entregado');
+    expect(validarCambioEstadoPedido({ estado: 'recibido' })).toBe('recibido');
+    expect(validarCambioEstadoPedido({ estado: 'cancelado' })).toBeNull();
+    expect(validarCambioEstadoPedido({})).toBeNull();
+    expect(validarCambioEstadoPedido(null)).toBeNull();
+  });
+});
+
+describe('RF3/RF4 - Endpoints de pedidos (/api/pedidos)', () => {
   let db: Pool;
   let app: Express;
   let productosEstado: Producto[];
@@ -417,5 +488,140 @@ describe('RF3 · Endpoints de pedidos (/api/pedidos)', () => {
       .get('/api/pedidos/999')
       .set('Authorization', `Bearer ${tokenComprador1}`);
     expect(resInexistente.status).toBe(404);
+  });
+
+  it('GET /api/pedidos lista pedidos aislados por cooperativa y por comprador', async () => {
+    await request(app)
+      .post('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador1}`)
+      .send({ items: [{ productoId: 1, cantidad: 1 }] });
+    await request(app)
+      .post('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador2}`)
+      .send({ items: [{ productoId: 3, cantidad: 1 }] });
+
+    const resCoop1 = await request(app)
+      .get('/api/pedidos?pagina=1&limite=20')
+      .set('Authorization', `Bearer ${tokenCoop1}`);
+    expect(resCoop1.status).toBe(200);
+    expect(resCoop1.body.pedidos).toHaveLength(1);
+    expect(resCoop1.body.pedidos[0].cooperativaId).toBe(1);
+
+    const resCoop2 = await request(app)
+      .get('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenCoop2}`);
+    expect(resCoop2.status).toBe(200);
+    expect(resCoop2.body.pedidos).toHaveLength(1);
+    expect(resCoop2.body.pedidos[0].cooperativaId).toBe(2);
+
+    const resComprador1 = await request(app)
+      .get('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador1}`);
+    expect(resComprador1.status).toBe(200);
+    expect(resComprador1.body.pedidos).toHaveLength(1);
+    expect(resComprador1.body.pedidos[0].compradorId).toBe(10);
+  });
+
+  it('GET /api/pedidos devuelve 400 por paginación inválida y 401 sin token', async () => {
+    const resSinToken = await request(app).get('/api/pedidos');
+    expect(resSinToken.status).toBe(401);
+
+    const resPaginaInvalida = await request(app)
+      .get('/api/pedidos?pagina=0')
+      .set('Authorization', `Bearer ${tokenCoop1}`);
+    expect(resPaginaInvalida.status).toBe(400);
+    expect(resPaginaInvalida.body).toEqual({ error: expect.any(String) });
+  });
+
+  it('PATCH /api/pedidos/:id/estado avanza recibido->preparado->entregado', async () => {
+    await request(app)
+      .post('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador1}`)
+      .send({ items: [{ productoId: 1, cantidad: 1 }] });
+
+    const aPreparado = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'preparado' });
+    expect(aPreparado.status).toBe(200);
+    expect(aPreparado.body.pedido.estado).toBe('preparado');
+
+    const aEntregado = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'entregado' });
+    expect(aEntregado.status).toBe(200);
+    expect(aEntregado.body.pedido.estado).toBe('entregado');
+  });
+
+  it('PATCH /api/pedidos/:id/estado devuelve 409 ante transición inválida', async () => {
+    await request(app)
+      .post('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador1}`)
+      .send({ items: [{ productoId: 1, cantidad: 1 }] });
+
+    const salto = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'entregado' });
+    expect(salto.status).toBe(409);
+    expect(salto.body).toEqual({ error: expect.any(String) });
+
+    await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'preparado' });
+
+    const retroceso = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'recibido' });
+    expect(retroceso.status).toBe(409);
+  });
+
+  it('PATCH /api/pedidos/:id/estado aplica aislamiento y autorización', async () => {
+    await request(app)
+      .post('/api/pedidos')
+      .set('Authorization', `Bearer ${tokenComprador1}`)
+      .send({ items: [{ productoId: 1, cantidad: 1 }] });
+
+    const sinToken = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .send({ estado: 'preparado' });
+    expect(sinToken.status).toBe(401);
+
+    const comprador = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenComprador1}`)
+      .send({ estado: 'preparado' });
+    expect(comprador.status).toBe(403);
+
+    const otraCoop = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop2}`)
+      .send({ estado: 'preparado' });
+    expect(otraCoop.status).toBe(403);
+    expect(otraCoop.body).toEqual({ error: expect.any(String) });
+
+    const inexistente = await request(app)
+      .patch('/api/pedidos/999/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'preparado' });
+    expect(inexistente.status).toBe(404);
+  });
+
+  it('PATCH /api/pedidos/:id/estado devuelve 400 ante id o body inválido', async () => {
+    const idInvalido = await request(app)
+      .patch('/api/pedidos/abc/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'preparado' });
+    expect(idInvalido.status).toBe(400);
+
+    const bodyInvalido = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Authorization', `Bearer ${tokenCoop1}`)
+      .send({ estado: 'invalido' });
+    expect(bodyInvalido.status).toBe(400);
+    expect(bodyInvalido.body).toEqual({ error: expect.any(String) });
   });
 });
