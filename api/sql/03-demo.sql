@@ -7,23 +7,23 @@
 
 SET NAMES utf8mb4;
 
-INSERT IGNORE INTO productos (id, cooperativa_id, nombre, precio, stock) VALUES
-  (1001, 1, 'Ruana de lana de oveja', 98000, 6),
-  (1002, 1, 'Faja tejida con guardas andinas', 12500, 24),
-  (1003, 1, 'Gorro de lana con pompón', 9500, 30),
-  (1004, 1, 'Manta de viaje de lana', 120000, 4),
-  (1005, 1, 'Alforja de telar', 45000, 10),
-  (1006, 1, 'Chal de lana de alpaca', 76000, 0),
-  (1007, 1, 'Bolsa de mano bordada', 22000, 3),
-  (1008, 1, 'Cinturón trenzado', 18000, 12),
-  (1009, 1, 'Tapiz decorativo andino', 64000, 5),
-  (1010, 1, 'Servilletas de algodón (x4)', 15500, 20),
-  (1011, 2, 'Taza de cerámica rústica', 8900, 25),
-  (1012, 2, 'Plato playo esmaltado', 11200, 18),
-  (1013, 2, 'Jarra de cerámica con asa', 19800, 9),
-  (1014, 2, 'Maceta de barro cocido', 13400, 14),
-  (1015, 2, 'Cuencos apilables (x2)', 24600, 5),
-  (1016, 2, 'Porta sahumerios andino', 7800, 22);
+INSERT IGNORE INTO productos (id, cooperativa_id, nombre, precio, stock, imagen_url) VALUES
+  (1001, 1, 'Ruana de lana de oveja', 98000, 6, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Ruana.JPG/960px-Ruana.JPG'),
+  (1002, 1, 'Faja tejida con guardas andinas', 12500, 24, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Headband_%28Mexico%29%2C_probably_19th_century_%28CH_18612789%29.jpg/960px-Headband_%28Mexico%29%2C_probably_19th_century_%28CH_18612789%29.jpg'),
+  (1003, 1, 'Gorro de lana con pompón', 9500, 30, 'https://upload.wikimedia.org/wikipedia/commons/7/75/Knitted_hat_from_Bolivia.jpg'),
+  (1004, 1, 'Manta de viaje de lana', 120000, 4, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Blanket_%28AM_2007.16.1-2%29.jpg/960px-Blanket_%28AM_2007.16.1-2%29.jpg'),
+  (1005, 1, 'Alforja de telar', 45000, 10, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Double_Saddle_Bag_%28Khorjin%29_MET_DP700900.jpg/960px-Double_Saddle_Bag_%28Khorjin%29_MET_DP700900.jpg'),
+  (1006, 1, 'Chal de lana de alpaca', 76000, 0, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Embroidery_on_a_cashmere_shawl_01.jpg/960px-Embroidery_on_a_cashmere_shawl_01.jpg'),
+  (1007, 1, 'Bolsa de mano bordada', 22000, 3, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Bag_Face_For_A_Chuspa_%28Peru%29%2C_late_19th_century_%28CH_18420069%29.jpg/960px-Bag_Face_For_A_Chuspa_%28Peru%29%2C_late_19th_century_%28CH_18420069%29.jpg'),
+  (1008, 1, 'Cinturón trenzado', 18000, 12, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Belt-clothing.jpg/960px-Belt-clothing.jpg'),
+  (1009, 1, 'Tapiz decorativo andino', 64000, 5, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Peruvian_tapestry_with_human_motif._Wellcome_M0003053.jpg/960px-Peruvian_tapestry_with_human_motif._Wellcome_M0003053.jpg'),
+  (1010, 1, 'Servilletas de algodón (x4)', 15500, 20, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Napkin_MET_53453.jpg/960px-Napkin_MET_53453.jpg'),
+  (1011, 2, 'Taza de cerámica rústica', 8900, 25, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Carl_Buergerniss%2C_Stoneware_Mug%2C_c._1939%2C_NGA_17298.jpg/960px-Carl_Buergerniss%2C_Stoneware_Mug%2C_c._1939%2C_NGA_17298.jpg'),
+  (1012, 2, 'Plato playo esmaltado', 11200, 18, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Plate%2C_Turkey%2C_1700s_AD%2C_glazed_ceramic_-_Dallas_Museum_of_Art_-_DSC04939.jpg/960px-Plate%2C_Turkey%2C_1700s_AD%2C_glazed_ceramic_-_Dallas_Museum_of_Art_-_DSC04939.jpg'),
+  (1013, 2, 'Jarra de cerámica con asa', 19800, 9, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Frisian_jug_in_ceramic_from_grave_in_Birka.jpg/960px-Frisian_jug_in_ceramic_from_grave_in_Birka.jpg'),
+  (1014, 2, 'Maceta de barro cocido', 13400, 14, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Terraccotta_Flower_Pot.jpg/960px-Terraccotta_Flower_Pot.jpg'),
+  (1015, 2, 'Cuencos apilables (x2)', 24600, 5, 'https://upload.wikimedia.org/wikipedia/commons/4/4e/2004_MujiWanoSyokki-BowlDonburi_Masahiro-Mori.jpg'),
+  (1016, 2, 'Porta sahumerios andino', 7800, 22, 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Incense_Holder.jpg');
 
 -- Pedidos repartidos en septiembre–diciembre de 2026 para el panel de ventas.
 -- Estados: 9 entregados, 4 preparados y 1 recibido.

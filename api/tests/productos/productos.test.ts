@@ -44,6 +44,7 @@ function crearRepositorioProductosEnMemoria(
         nombre: datos.nombre,
         precio: datos.precio,
         stock: datos.stock,
+        imagenUrl: null,
       };
       items.push(nuevo);
       return nuevo;
@@ -98,6 +99,7 @@ describe('RF2 · ABM de productos y stock (/api/productos)', () => {
         nombre: 'Poncho de llama',
         precio: 85000,
         stock: 8,
+        imagenUrl: null,
       },
       {
         id: 2,
@@ -105,6 +107,7 @@ describe('RF2 · ABM de productos y stock (/api/productos)', () => {
         nombre: 'Mate de cerámica',
         precio: 14500,
         stock: 20,
+        imagenUrl: null,
       },
     ]);
 

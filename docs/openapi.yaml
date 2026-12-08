@@ -600,7 +600,7 @@ components:
 
     Producto:
       type: object
-      required: [id, cooperativaId, nombre, precio, stock]
+      required: [id, cooperativaId, nombre, precio, stock, imagenUrl]
       properties:
         id:
           type: integer
@@ -619,6 +619,12 @@ components:
           type: integer
           minimum: 0
           example: 8
+        imagenUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: URL de la foto del producto; null si la cooperativa no cargó una.
+          example: https://upload.wikimedia.org/wikipedia/commons/8/8c/Table_runner_MET_205777.jpg
 
     CrearProductoInput:
       type: object

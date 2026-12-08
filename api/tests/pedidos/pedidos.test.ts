@@ -305,6 +305,7 @@ describe('RF3/RF4 - Endpoints de pedidos (/api/pedidos)', () => {
         nombre: 'Poncho de llama',
         precio: 85000,
         stock: 5,
+        imagenUrl: null,
       },
       {
         id: 2,
@@ -312,6 +313,7 @@ describe('RF3/RF4 - Endpoints de pedidos (/api/pedidos)', () => {
         nombre: 'Camino de mesa',
         precio: 30000,
         stock: 2,
+        imagenUrl: null,
       },
       {
         id: 3,
@@ -319,6 +321,7 @@ describe('RF3/RF4 - Endpoints de pedidos (/api/pedidos)', () => {
         nombre: 'Mate de cerámica',
         precio: 14000,
         stock: 10,
+        imagenUrl: null,
       },
     ]);
     productosEstado = entorno.productos;

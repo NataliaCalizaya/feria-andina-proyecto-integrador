@@ -9,6 +9,7 @@ export interface Producto {
   nombre: string;
   precio: number;
   stock: number;
+  imagenUrl: string | null;
 }
 
 export interface DatosProductoForm {
