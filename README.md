@@ -128,18 +128,18 @@ Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `reci
 ## Equipo y roles
 | Persona | Rol(es) | Herramienta de IA principal |
 |---|---|---|
-| _Completar_ | _Completar_ | _Completar_ |
-| _Completar_ | _Completar_ | _Completar_ |
-| _Completar_ | _Completar_ | _Completar_ |
+| Sebastián (sebamiranda) | Tech lead · Backend y QA de HU01 y HU02 | Antigravity con gemini y opencode con Deepseek |
+| Bruno (brunoarga) | DevOps · Backend y QA de HU03 y HU05 | Antigravity con gemini y opencode con Deepseek  |
+| Natalia (NataliaCalizaya) |  Backend y QA de HU04 · Frontend y QA de la tarea 6 | Antigravity con gemini y opencode con Deepseek  |
 
 ## Backlog priorizado
 | # | Historia (link al issue) | Estimación | Responsable | Sprint | Estado |
 |---|---|---|---|---|---|
-| 1 | HU01 Iniciar sesión con rol (_link pendiente_) | M | _Completar_ | 1 | En verificación |
+| 1 | [HU01 Iniciar sesión con rol](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/1) | M | _Completar_ | 1 | En verificación |
 | 2 | [HU02 Gestionar productos y stock](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/2) | M | Sebastián | 1 | En revisión |
-| 3 | HU03 Armar y confirmar pedido (_link pendiente_) | M | _Completar_ | 1 | En verificación |
-| 4 | HU04 Cambiar estado del pedido (_link pendiente_) | S | _Completar_ | 2 | En verificación |
-| 5 | HU05 Consultar panel de ventas (_link pendiente_) | L | _Completar_ | 2 | En verificación |
+| 3 | [HU03 Armar y confirmar pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/3) | M | _Completar_ | 1 | En verificación |
+| 4 | [HU04 Cambiar estado del pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/4) | S | _Completar_ | 2 | En verificación |
+| 5 | [HU05 Consultar panel de ventas](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/5) | L | _Completar_ | 2 | En verificación |
 
 ## Sprints
 - **Sprint 1** (del … al …): HU01, HU02 y HU03. Objetivo: un comprador inicia sesión y confirma un pedido con stock validado.
