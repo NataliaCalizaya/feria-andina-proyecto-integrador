@@ -68,3 +68,25 @@
     width: auto;
   }
 }
+
+.panelRol {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+}
+
+.tituloRol {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: #1c1917;
+}
+
+.descripcionRol {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #57534e;
+}

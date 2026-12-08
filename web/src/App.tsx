@@ -1,13 +1,46 @@
+import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './hooks';
-import { cerrarSesion } from './features/auth/authSlice';
+import { cerrarSesion, type RolUsuario } from './features/auth/authSlice';
 import { LoginForm } from './features/auth/LoginForm';
 import { PanelProductos } from './features/productos/PanelProductos';
 import styles from './App.module.css';
+
+interface VistaRol {
+  rutaHash: string;
+  titulo: string;
+  descripcion: string;
+}
+
+const VISTAS_POR_ROL: Record<RolUsuario, VistaRol> = {
+  cooperativa: {
+    rutaHash: '#/cooperativa',
+    titulo: 'Panel de Cooperativa',
+    descripcion:
+      'Administrá tu catálogo de productos con stock, pedidos recibidos y ventas.',
+  },
+  comprador: {
+    rutaHash: '#/comprador',
+    titulo: 'Catálogo de Comprador',
+    descripcion:
+      'Explorá los productos disponibles de las cooperativas y armá tu pedido.',
+  },
+};
 
 export function App() {
   const dispatch = useAppDispatch();
   const nombre = useAppSelector((state) => state.app.nombre);
   const usuario = useAppSelector((state) => state.auth.usuario);
+
+  useEffect(() => {
+    const destino =
+      usuario === null ? '#/login' : VISTAS_POR_ROL[usuario.rol].rutaHash;
+    if (window.location.hash !== destino) {
+      window.location.hash = destino;
+    }
+  }, [usuario]);
+
+  const vistaActiva =
+    usuario === null ? null : VISTAS_POR_ROL[usuario.rol];
 
   return (
     <main className={styles.contenedor}>
@@ -18,7 +51,7 @@ export function App() {
         </p>
       </header>
 
-      {usuario === null ? (
+      {usuario === null || vistaActiva === null ? (
         <LoginForm />
       ) : (
         <>
@@ -40,7 +73,16 @@ export function App() {
             </button>
           </section>
 
-          {usuario.rol === 'cooperativa' && <PanelProductos />}
+          <section
+            className={styles.panelRol}
+            aria-labelledby="titulo-vista-rol"
+          >
+            <h2 id="titulo-vista-rol" className={styles.tituloRol}>
+              {vistaActiva.titulo}
+            </h2>
+            <p className={styles.descripcionRol}>{vistaActiva.descripcion}</p>
+            {usuario.rol === 'cooperativa' && <PanelProductos />}
+          </section>
         </>
       )}
     </main>

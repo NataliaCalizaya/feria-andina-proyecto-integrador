@@ -3,6 +3,8 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { iniciarSesion } from './authSlice';
 import styles from './LoginForm.module.css';
 
+const EMAIL_BASICO_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function LoginForm() {
   const dispatch = useAppDispatch();
   const { estado, error } = useAppSelector((state) => state.auth);
@@ -19,6 +21,11 @@ export function LoginForm() {
     const emailLimpio = email.trim();
     if (emailLimpio.length === 0 || password.length === 0) {
       setErrorLocal('Completá tu email y contraseña para ingresar.');
+      return;
+    }
+
+    if (!EMAIL_BASICO_REGEX.test(emailLimpio)) {
+      setErrorLocal('Ingresá un email válido.');
       return;
     }
 
