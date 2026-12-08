@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Feria Andina · API MVP
-  version: 0.3.0
+  version: 0.5.0
   description: >-
     Contrato OpenAPI del MVP de Feria Andina (gestión de catálogo, stock,
     pedidos y ventas por cooperativa). Se va completando en cada iteración del
@@ -473,6 +473,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
+
+  /api/ventas/resumen:
+    get:
+      tags: [Ventas]
+      summary: Consulta el panel de ventas por producto y por mes (RF5)
+      description: >-
+        Solo disponible para usuarios con rol cooperativa. Agrega únicamente los
+        pedidos en estado entregado pertenecientes a la cooperativa autenticada.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: mes
+          in: query
+          required: false
+          description: Filtro opcional por mes en formato YYYY-MM (ej. 2026-12)
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+            example: '2026-12'
+      responses:
+        '200':
+          description: Resumen de ventas por producto y por mes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaResumenVentas'
+        '400':
+          description: Parámetro mes con formato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: Solo una cooperativa puede consultar su panel de ventas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
 components:
   securitySchemes:
     bearerAuth:
@@ -745,3 +789,74 @@ components:
         limite:
           type: integer
           example: 20
+
+    VentaPorProducto:
+      type: object
+      required: [productoId, nombre, unidadesVendidas, montoTotal]
+      properties:
+        productoId:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Poncho de lana de llama
+        unidadesVendidas:
+          type: integer
+          minimum: 0
+          example: 3
+        montoTotal:
+          type: integer
+          minimum: 0
+          example: 245000
+
+    VentaPorMes:
+      type: object
+      required: [mes, pedidosEntregados, unidadesVendidas, montoTotal]
+      properties:
+        mes:
+          type: string
+          example: '2026-12'
+        pedidosEntregados:
+          type: integer
+          minimum: 0
+          example: 2
+        unidadesVendidas:
+          type: integer
+          minimum: 0
+          example: 5
+        montoTotal:
+          type: integer
+          minimum: 0
+          example: 335000
+
+    ResumenVentas:
+      type: object
+      required: [mesFiltro, totalUnidades, totalMonto, porProducto, porMes]
+      properties:
+        mesFiltro:
+          type: string
+          nullable: true
+          example: '2026-12'
+        totalUnidades:
+          type: integer
+          minimum: 0
+          example: 5
+        totalMonto:
+          type: integer
+          minimum: 0
+          example: 335000
+        porProducto:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorProducto'
+        porMes:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorMes'
+
+    RespuestaResumenVentas:
+      type: object
+      required: [resumen]
+      properties:
+        resumen:
+          $ref: '#/components/schemas/ResumenVentas'

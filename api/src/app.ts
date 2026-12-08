@@ -11,6 +11,9 @@ import type { PedidosRepository } from './pedidos/pedidos.types.js';
 import { crearProductosRepositoryMySql } from './productos/productos.repository.js';
 import { crearProductosRouter } from './productos/productos.router.js';
 import type { ProductosRepository } from './productos/productos.types.js';
+import { crearVentasRepositoryMySql } from './ventas/ventas.repository.js';
+import { crearVentasRouter } from './ventas/ventas.router.js';
+import type { VentasRepository } from './ventas/ventas.types.js';
 
 export interface RespuestaHealth {
   ok: boolean;
@@ -21,6 +24,7 @@ export interface OpcionesApp {
   authRepository?: AuthRepository;
   productosRepository?: ProductosRepository;
   pedidosRepository?: PedidosRepository;
+  ventasRepository?: VentasRepository;
   authSecret?: string;
 }
 
@@ -33,6 +37,8 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
     opciones.productosRepository ?? crearProductosRepositoryMySql(db);
   const pedidosRepository =
     opciones.pedidosRepository ?? crearPedidosRepositoryMySql(db);
+  const ventasRepository =
+    opciones.ventasRepository ?? crearVentasRepositoryMySql(db);
   const authSecret = opciones.authSecret ?? obtenerSecretoAuth();
 
   app.get('/api/health', (_req: Request, res: Response<RespuestaHealth>): void => {
@@ -45,6 +51,7 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
   app.use('/api/auth', crearAuthRouter(authRepository, authSecret));
   app.use('/api/productos', crearProductosRouter(productosRepository, authSecret));
   app.use('/api/pedidos', crearPedidosRouter(pedidosRepository, authSecret));
+  app.use('/api/ventas', crearVentasRouter(ventasRepository, authSecret));
 
   app.use(manejarErrores);
 

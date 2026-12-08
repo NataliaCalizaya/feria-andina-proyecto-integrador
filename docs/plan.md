@@ -45,7 +45,7 @@ Plan incremental basado en TDD para implementar el MVP de **Feria Andina** respe
 - Vista de gestión de pedidos para cooperativa en `web/`.
 - **Tests requeridos**: unitarios de transiciones de estado + Supertest de flujo válido, transición inválida (`409`) y aislamiento multi-cooperativa (`403`).
 
-### Iteración 5 · RF5: Panel de ventas por producto y por mes (`feat/rf5-panel-ventas`)
+### Iteración 5 · RF5: Panel de ventas por producto y por mes (`feat/rf5-panel-ventas`) *(Completada)*
 - Endpoint `GET /api/ventas/resumen` (solo `cooperativa`, filtro opcional `?mes=YYYY-MM`) agregando unidades y monto total por producto y mes únicamente sobre pedidos `entregado`.
 - Panel de ventas mobile-first en `web/`.
 - **Tests requeridos**: unitarios de validación de mes + Supertest verificando exclusión de pedidos no entregados y aislamiento por cooperativa + Testing Library del panel.
