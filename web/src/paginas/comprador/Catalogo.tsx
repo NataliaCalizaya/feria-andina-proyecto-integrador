@@ -1,21 +1,22 @@
 import { useEffect } from 'react';
+import { Banner } from '../../componentes/Banner';
 import { Boton } from '../../componentes/Boton';
 import { EstadoCarga, EstadoVacio } from '../../componentes/EstadoVacio';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
+import { ImagenProducto } from '../../componentes/ImagenProducto';
 import { MensajeError, varianteDesdeCodigo } from '../../componentes/MensajeError';
 import { Paginacion } from '../../componentes/Paginacion';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { listarProductos } from '../../features/productos/productosSlice';
 import { agregarAlCarrito } from '../../features/pedidos/pedidosSlice';
-import {
-  colorMarcador,
-  formatearMoneda,
-  inicialProducto,
-} from '../../utilidades/formato';
+import { formatearMoneda } from '../../utilidades/formato';
 import { etiquetaComercial, varianteStock } from '../../utilidades/estados';
 import estilos from './Catalogo.module.css';
 
 const LIMITE_CATALOGO = 12;
+
+const IMAGEN_BANNER =
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Otavalo_Artisan_Market_-_Andes_Mountains_-_South_America_-_photograph_018.JPG/960px-Otavalo_Artisan_Market_-_Andes_Mountains_-_South_America_-_photograph_018.JPG';
 
 export interface CatalogoProps {
   token: string;
@@ -46,8 +47,31 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
     onAbrirCarrito();
   }
 
+  function irAlCatalogo(): void {
+    document
+      .getElementById('catalogo-productos')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   return (
     <section className={estilos.pagina} aria-labelledby="titulo-catalogo">
+      <Banner
+        sobreTitulo="Feria Andina"
+        titulo={
+          <>
+            Piezas únicas <em>artesanales</em>
+          </>
+        }
+        descripcion="Conocé el mercado local y descubrí el trabajo de las cooperativas de los Andes."
+        imagenUrl={IMAGEN_BANNER}
+        imagenAlt="Mercado artesanal andino con textiles y piezas hechas a mano"
+        accion={
+          <Boton variante="primario" onClick={irAlCatalogo}>
+            Explorar catálogo
+          </Boton>
+        }
+      />
+
       <header className={estilos.encabezado}>
         <div>
           <p className={estilos.sobreTitulo}>Selección de temporada</p>
@@ -83,16 +107,28 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
       )}
 
       {items.length > 0 && (
-        <ul className={estilos.grilla}>
+        <ul id="catalogo-productos" className={estilos.grilla}>
           {items.map((producto) => (
             <li key={producto.id}>
               <article className={estilos.tarjeta}>
-                <div
-                  className={estilos.marcador}
-                  style={{ backgroundColor: colorMarcador(producto.id) }}
-                  aria-hidden="true"
-                >
-                  <span className={estilos.inicial}>{inicialProducto(producto.nombre)}</span>
+                <div className={estilos.media}>
+                  <ImagenProducto
+                    id={producto.id}
+                    nombre={producto.nombre}
+                    imagenUrl={producto.imagenUrl}
+                  />
+
+                  <div className={estilos.accion}>
+                    <Boton
+                      variante="primario"
+                      onClick={() => agregar(producto.id)}
+                      disabled={producto.stock === 0 || cargando}
+                      aria-label={`Agregar ${producto.nombre}`}
+                      anchoCompleto
+                    >
+                      {producto.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
+                    </Boton>
+                  </div>
                 </div>
 
                 <div className={estilos.info}>
@@ -104,18 +140,11 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
                   <p className={estilos.procedencia}>
                     Cooperativa #{producto.cooperativaId}
                   </p>
-                  <p className={estilos.stock}>Stock: {producto.stock} unidades</p>
-                  <p className={estilos.precio}>{formatearMoneda(producto.precio)}</p>
 
-                  <Boton
-                    variante="secundario"
-                    onClick={() => agregar(producto.id)}
-                    disabled={producto.stock === 0 || cargando}
-                    aria-label={`Agregar ${producto.nombre}`}
-                    anchoCompleto
-                  >
-                    {producto.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
-                  </Boton>
+                  <div className={estilos.pie}>
+                    <p className={estilos.stock}>Stock: {producto.stock} unidades</p>
+                    <p className={estilos.precio}>{formatearMoneda(producto.precio)}</p>
+                  </div>
                 </div>
               </article>
             </li>
