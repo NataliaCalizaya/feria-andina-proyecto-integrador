@@ -1,15 +1,15 @@
 .pagina {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-6);
+  gap: var(--espacio-5);
 }
 
 .encabezado {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--espacio-5);
-  padding-bottom: var(--espacio-5);
+  gap: var(--espacio-4);
+  padding-bottom: var(--espacio-4);
   border-bottom: var(--borde-fino);
 }
 
@@ -35,6 +35,83 @@
   margin-top: var(--espacio-3);
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
+}
+
+.filtroCooperativas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.etiquetaFiltro {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.pillsCooperativas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.pillCooperativa,
+.pillActiva {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radio-full);
+  font-family: var(--fuente-cuerpo);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    color var(--transicion-rapida);
+}
+
+.pillCooperativa {
+  border: 1px solid var(--color-borde-fuerte);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.pillCooperativa:hover:not(:disabled) {
+  border-color: #141210;
+  background-color: var(--color-superficie-alt);
+}
+
+.pillActiva {
+  border: 1px solid #141210;
+  background-color: #141210;
+  color: #ffffff;
+}
+
+.pillCantidad {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radio-full);
+  background-color: rgba(128, 128, 128, 0.18);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 479px) {
+  .pillCooperativa,
+  .pillActiva {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .grilla {

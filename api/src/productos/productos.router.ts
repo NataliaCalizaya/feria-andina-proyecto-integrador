@@ -4,15 +4,21 @@ import {
   type Request,
   type Response,
 } from 'express';
+import path from 'node:path';
 import {
   crearMiddlewareAutenticacion,
   requerirRol,
 } from '../auth/auth.middleware.js';
 import type { ErrorApi } from '../middlewares/error.middleware.js';
+import {
+  guardarImagenProducto,
+  validarCargaImagen,
+} from './productos.imagenes.js';
 import type {
   ActualizarProductoInput,
   ProductosRepository,
   RespuestaEliminacion,
+  RespuestaImagenProducto,
   RespuestaProducto,
   RespuestaProductos,
 } from './productos.types.js';
@@ -21,6 +27,12 @@ const PAGINA_POR_DEFECTO = 1;
 const LIMITE_POR_DEFECTO = 20;
 const LIMITE_MAXIMO = 50;
 const NOMBRE_MAX_LONGITUD = 150;
+const IMAGEN_URL_MAX_LONGITUD = 500;
+const DIRECTORIO_IMAGENES_POR_DEFECTO = path.resolve(
+  process.cwd(),
+  'uploads',
+  'productos',
+);
 
 function parsearEnteroPositivo(valor: unknown): number | null {
   if (typeof valor !== 'string' || !/^\d+$/.test(valor)) {
@@ -77,9 +89,31 @@ function validarEnteroNoNegativo(valor: unknown): number | null {
   return valor;
 }
 
+function validarImagenUrl(valor: unknown): string | null | undefined {
+  if (valor === undefined) {
+    return undefined;
+  }
+  if (valor === null) {
+    return null;
+  }
+  if (typeof valor !== 'string') {
+    return undefined;
+  }
+  const limpia = valor.trim();
+  if (limpia.length === 0) {
+    return null;
+  }
+  if (limpia.length > IMAGEN_URL_MAX_LONGITUD) {
+    return undefined;
+  }
+  const esRutaLocal = /^\/api\/uploads\/productos\/[a-zA-Z0-9._-]+$/.test(limpia);
+  const esUrlHttp = /^https?:\/\/.+/.test(limpia);
+  return esRutaLocal || esUrlHttp ? limpia : undefined;
+}
+
 function validarCrearProducto(
   body: unknown,
-): { nombre: string; precio: number; stock: number } | null {
+): { nombre: string; precio: number; stock: number; imagenUrl: string | null } | null {
   if (typeof body !== 'object' || body === null) {
     return null;
   }
@@ -93,7 +127,16 @@ function validarCrearProducto(
     return null;
   }
 
-  return { nombre, precio, stock };
+  let imagenUrl: string | null = null;
+  if (candidato.imagenUrl !== undefined) {
+    const validada = validarImagenUrl(candidato.imagenUrl);
+    if (validada === undefined) {
+      return null;
+    }
+    imagenUrl = validada;
+  }
+
+  return { nombre, precio, stock, imagenUrl };
 }
 
 function validarActualizarProducto(
@@ -134,6 +177,15 @@ function validarActualizarProducto(
     tieneCampos = true;
   }
 
+  if (candidato.imagenUrl !== undefined) {
+    const imagenUrl = validarImagenUrl(candidato.imagenUrl);
+    if (imagenUrl === undefined) {
+      return null;
+    }
+    resultado.imagenUrl = imagenUrl;
+    tieneCampos = true;
+  }
+
   return tieneCampos ? resultado : null;
 }
 
@@ -148,10 +200,46 @@ function esErrorDeReferenciaSql(err: unknown): boolean {
 export function crearProductosRouter(
   repositorio: ProductosRepository,
   secreto: string,
+  directorioImagenes = DIRECTORIO_IMAGENES_POR_DEFECTO,
 ): Router {
   const router = Router();
   const requerirAutenticacion = crearMiddlewareAutenticacion(secreto);
   const soloCooperativa = requerirRol('cooperativa');
+
+  router.post(
+    '/imagen',
+    requerirAutenticacion,
+    soloCooperativa,
+    async (
+      req: Request,
+      res: Response<RespuestaImagenProducto | ErrorApi>,
+      next: NextFunction,
+    ): Promise<void> => {
+      try {
+        const usuario = req.usuario;
+        if (!usuario || usuario.cooperativaId === null) {
+          res.status(403).json({
+            error: 'La cuenta no tiene una cooperativa asociada.',
+          });
+          return;
+        }
+
+        const validacion = validarCargaImagen(req.body);
+        if (!validacion.ok) {
+          res.status(400).json({ error: validacion.error });
+          return;
+        }
+
+        const imagenUrl = await guardarImagenProducto(
+          directorioImagenes,
+          validacion.imagen,
+        );
+        res.status(201).json({ imagenUrl });
+      } catch (err: unknown) {
+        next(err);
+      }
+    },
+  );
 
   router.get(
     '/',
@@ -185,6 +273,21 @@ export function crearProductosRouter(
           return;
         }
 
+        let cooperativaFiltroComprador: number | undefined;
+        if (
+          usuario.rol === 'comprador' &&
+          req.query.cooperativaId !== undefined
+        ) {
+          const parsedCoop = parsearEnteroPositivo(req.query.cooperativaId);
+          if (parsedCoop === null) {
+            res.status(400).json({
+              error: 'El parámetro cooperativaId debe ser un entero positivo.',
+            });
+            return;
+          }
+          cooperativaFiltroComprador = parsedCoop;
+        }
+
         const filtro =
           usuario.rol === 'cooperativa' && usuario.cooperativaId !== null
             ? {
@@ -192,10 +295,16 @@ export function crearProductosRouter(
                 pagina: paginacion.pagina,
                 limite: paginacion.limite,
               }
-            : {
-                pagina: paginacion.pagina,
-                limite: paginacion.limite,
-              };
+            : cooperativaFiltroComprador !== undefined
+              ? {
+                  cooperativaId: cooperativaFiltroComprador,
+                  pagina: paginacion.pagina,
+                  limite: paginacion.limite,
+                }
+              : {
+                  pagina: paginacion.pagina,
+                  limite: paginacion.limite,
+                };
 
         const productos = await repositorio.listar(filtro);
 
@@ -242,6 +351,7 @@ export function crearProductosRouter(
           nombre: datos.nombre,
           precio: datos.precio,
           stock: datos.stock,
+          imagenUrl: datos.imagenUrl,
         });
 
         res.status(201).json({ producto });

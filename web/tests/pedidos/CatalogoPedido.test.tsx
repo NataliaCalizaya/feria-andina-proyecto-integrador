@@ -40,6 +40,7 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
           limite: 20,
         }),
       )
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }))
       .mockResolvedValueOnce(
         respuestaJson(
           {
@@ -119,9 +120,9 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
     await waitFor(() => {
       expect(screen.getByText('Stock: 3 unidades')).toBeInTheDocument();
     });
-    expect(fetchSpy).toHaveBeenCalledTimes(4);
-    expect(fetchSpy.mock.calls[2]?.[0]).toBe('/api/pedidos');
-    expect(fetchSpy.mock.calls[2]?.[1]).toEqual(
+    expect(fetchSpy).toHaveBeenCalledTimes(5);
+    expect(fetchSpy.mock.calls[3]?.[0]).toBe('/api/pedidos');
+    expect(fetchSpy.mock.calls[3]?.[1]).toEqual(
       expect.objectContaining({
         method: 'POST',
         headers: {
@@ -151,6 +152,7 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
           limite: 20,
         }),
       )
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }))
       .mockResolvedValueOnce(
         respuestaJson(
           {
@@ -207,7 +209,8 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
           pagina: 1,
           limite: 20,
         }),
-      );
+      )
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }));
 
     renderizarApp();
     completarCredenciales('comprador@feriaandina.org', 'compra1234');
@@ -225,5 +228,84 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
     );
 
     expect(screen.getByText('Tu carrito está vacío')).toBeInTheDocument();
+  });
+
+  it('permite filtrar el catálogo por cooperativa y muestra el nombre real de cada cooperativa', async () => {
+    abrirCatalogo();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url === '/api/auth/login') {
+          return sesionComprador();
+        }
+        if (url === '/api/cooperativas') {
+          return respuestaJson({
+            cooperativas: [
+              { id: 1, nombre: 'Tejedoras del Valle', cantidadProductos: 1 },
+              { id: 2, nombre: 'Cerámica de la Puna', cantidadProductos: 1 },
+            ],
+          });
+        }
+        if (url.includes('cooperativaId=2')) {
+          return respuestaJson({
+            productos: [
+              {
+                id: 2,
+                cooperativaId: 2,
+                nombre: 'Mate de cerámica',
+                precio: 14500,
+                stock: 10,
+                imagenUrl: null,
+              },
+            ],
+            pagina: 1,
+            limite: 12,
+          });
+        }
+        return respuestaJson({
+          productos: [
+            {
+              id: 1,
+              cooperativaId: 1,
+              nombre: 'Poncho de llama',
+              precio: 85000,
+              stock: 5,
+              imagenUrl: null,
+            },
+            {
+              id: 2,
+              cooperativaId: 2,
+              nombre: 'Mate de cerámica',
+              precio: 14500,
+              stock: 10,
+              imagenUrl: null,
+            },
+          ],
+          pagina: 1,
+          limite: 12,
+        });
+      });
+
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Cerámica de la Puna/ }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Cerámica de la Puna/ }));
+
+    await waitFor(() => {
+      expect(screen.queryByText('Poncho de llama')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Mate de cerámica')).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/productos?pagina=1&limite=12&cooperativaId=2',
+      expect.anything(),
+    );
   });
 });

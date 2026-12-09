@@ -81,7 +81,7 @@ Feria-Andina-Integrador/
    - RF5: `GET /api/ventas/resumen` (filtro opcional `?mes=YYYY-MM`)
    - RF4: `GET /api/pedidos` y `PATCH /api/pedidos/:id/estado`
    - Usuarios demo (`api/sql/02-seed.sql`):
-     - Cooperativa: `coop@feriaandina.org` / `coop1234`
+     - Cooperativa: `<!-- coop@feriaandina.org -->` / `coop1234`
      - Comprador: `comprador@feriaandina.org` / `compra1234`
        (único comprador demo; todos los pedidos de ejemplo son suyos)
 
@@ -140,6 +140,7 @@ Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `reci
 | 3 | [HU03 Armar y confirmar pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/3) | M | _Completar_ | 1 | En verificación |
 | 4 | [HU04 Cambiar estado del pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/4) | S | _Completar_ | 2 | En verificación |
 | 5 | [HU05 Consultar panel de ventas](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/5) | L | _Completar_ | 2 | En verificación |
+| 6 | [Mejoras UI/UX](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/13) | M | Bruno | 2 | En revisión |
 
 ## Sprints
 - **Sprint 1** (del … al …): HU01, HU02 y HU03. Objetivo: un comprador inicia sesión y confirma un pedido con stock validado.

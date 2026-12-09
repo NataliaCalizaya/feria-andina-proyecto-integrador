@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import type { Express } from 'express';
 import request from 'supertest';
 import type { Pool } from 'mysql2/promise';
@@ -44,7 +47,7 @@ function crearRepositorioProductosEnMemoria(
         nombre: datos.nombre,
         precio: datos.precio,
         stock: datos.stock,
-        imagenUrl: null,
+        imagenUrl: datos.imagenUrl ?? null,
       };
       items.push(nuevo);
       return nuevo;
@@ -67,6 +70,7 @@ function crearRepositorioProductosEnMemoria(
         nombre: datos.nombre ?? actual.nombre,
         precio: datos.precio ?? actual.precio,
         stock: datos.stock ?? actual.stock,
+        imagenUrl: datos.imagenUrl !== undefined ? datos.imagenUrl : actual.imagenUrl,
       };
       items[indice] = actualizado;
       return actualizado;
@@ -238,5 +242,118 @@ describe('RF2 · ABM de productos y stock (/api/productos)', () => {
       .set('Authorization', `Bearer ${tokenCoop1}`);
     expect(resEliminado.status).toBe(200);
     expect(resEliminado.body).toEqual({ eliminado: true, id: 1 });
+  });
+
+  it('POST /api/productos/imagen sube un PNG válido, lo sirve y permite asociarlo a un producto', async () => {
+    const dirTemp = await mkdtemp(path.join(os.tmpdir(), 'feria-andina-img-'));
+    const appConImagenes = crearApp(db, {
+      productosRepository: crearRepositorioProductosEnMemoria([]),
+      authSecret: SECRETO_TEST,
+      directorioImagenes: dirTemp,
+    });
+
+    try {
+      // PNG válido de 1x1 píxel en base64.
+      const pngBase64 =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+8l8AAAAASUVORK5CYII=';
+
+      const resInvalida = await request(appConImagenes)
+        .post('/api/productos/imagen')
+        .set('Authorization', `Bearer ${tokenCoop1}`)
+        .send({
+          tipoMime: 'image/png',
+          contenidoBase64: Buffer.from('esto no es un png').toString('base64'),
+        });
+      expect(resInvalida.status).toBe(400);
+
+      const resSubida = await request(appConImagenes)
+        .post('/api/productos/imagen')
+        .set('Authorization', `Bearer ${tokenCoop1}`)
+        .send({
+          tipoMime: 'image/png',
+          contenidoBase64: pngBase64,
+        });
+      expect(resSubida.status).toBe(201);
+      const imagenUrl = (resSubida.body as { imagenUrl: string }).imagenUrl;
+      expect(imagenUrl).toMatch(/^\/api\/uploads\/productos\/[a-z0-9-]+\.png$/);
+
+      const resArchivo = await request(appConImagenes).get(imagenUrl);
+      expect(resArchivo.status).toBe(200);
+
+      const resProducto = await request(appConImagenes)
+        .post('/api/productos')
+        .set('Authorization', `Bearer ${tokenCoop1}`)
+        .send({
+          nombre: 'Manta tejida',
+          precio: 45000,
+          stock: 3,
+          imagenUrl,
+        });
+      expect(resProducto.status).toBe(201);
+      expect(resProducto.body.producto.imagenUrl).toBe(imagenUrl);
+    } finally {
+      await rm(dirTemp, { recursive: true, force: true });
+    }
+  });
+
+  it('GET /api/cooperativas y GET /api/productos?cooperativaId permiten filtrar el catálogo sin romper aislamiento', async () => {
+    const appConCoops = crearApp(db, {
+      cooperativasRepository: {
+        async listar() {
+          return [
+            { id: 1, nombre: 'Tejedoras del Valle', cantidadProductos: 1 },
+            { id: 2, nombre: 'Cerámica de la Puna', cantidadProductos: 1 },
+          ];
+        },
+      },
+      productosRepository: crearRepositorioProductosEnMemoria([
+        {
+          id: 1,
+          cooperativaId: 1,
+          nombre: 'Poncho de llama',
+          precio: 85000,
+          stock: 5,
+          imagenUrl: null,
+        },
+        {
+          id: 2,
+          cooperativaId: 2,
+          nombre: 'Mate de cerámica',
+          precio: 15000,
+          stock: 10,
+          imagenUrl: null,
+        },
+      ]),
+      authSecret: SECRETO_TEST,
+    });
+
+    const resCoopsSinToken = await request(appConCoops).get('/api/cooperativas');
+    expect(resCoopsSinToken.status).toBe(401);
+
+    const resCoops = await request(appConCoops)
+      .get('/api/cooperativas')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resCoops.status).toBe(200);
+    expect(resCoops.body.cooperativas).toHaveLength(2);
+
+    const resFiltrado = await request(appConCoops)
+      .get('/api/productos?cooperativaId=2')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resFiltrado.status).toBe(200);
+    expect(resFiltrado.body.productos).toHaveLength(1);
+    expect(resFiltrado.body.productos[0].cooperativaId).toBe(2);
+
+    const resInvalido = await request(appConCoops)
+      .get('/api/productos?cooperativaId=abc')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resInvalido.status).toBe(400);
+
+    // Una cooperativa sigue viendo únicamente sus propios productos aunque pase ?cooperativaId=2.
+    const resCoopAislada = await request(appConCoops)
+      .get('/api/productos?cooperativaId=2')
+      .set('Authorization', `Bearer ${tokenCoop1}`);
+    expect(resCoopAislada.status).toBe(200);
+    expect(resCoopAislada.body.productos).toHaveLength(1);
+    expect(resCoopAislada.body.productos[0].cooperativaId).toBe(1);
   });
 });

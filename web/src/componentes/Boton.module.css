@@ -26,14 +26,14 @@
 }
 
 .primario {
-  background-color: var(--color-acento);
-  border-color: var(--color-acento);
+  background-color: #141210;
+  border-color: #141210;
   color: #ffffff;
 }
 
 .primario:hover:not(:disabled) {
-  background-color: var(--color-acento-hover);
-  border-color: var(--color-acento-hover);
+  background-color: #2b2623;
+  border-color: #2b2623;
 }
 
 .secundario {

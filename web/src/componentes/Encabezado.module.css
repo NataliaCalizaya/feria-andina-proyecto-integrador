@@ -1,17 +1,12 @@
 .encabezado {
-  border-bottom: var(--borde-fino);
-  background-color: var(--color-fondo);
-}
-
-.aviso {
-  padding: var(--espacio-2) var(--padding-lateral);
-  border-bottom: var(--borde-fino);
-  background-color: var(--color-superficie-alt);
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background-color: #141210;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
 
 .barra {
@@ -21,74 +16,194 @@
   gap: var(--espacio-5);
   max-width: var(--ancho-contenedor);
   margin: 0 auto;
-  padding: var(--espacio-4) var(--padding-lateral);
+  padding: 0.75rem var(--padding-lateral);
 }
 
 .marca {
-  font-family: var(--fuente-titulos);
-  font-size: var(--texto-lg);
-  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: #ffffff;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.marca:focus-visible {
+  outline: 2px solid #ecd0a4;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.emblema {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  color: #d97a54;
+}
+
+.nombreMarca {
+  font-family: var(--fuente-titulos);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
 }
 
 .navegacion {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: var(--espacio-5);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.navegacion::-webkit-scrollbar {
-  display: none;
+  gap: 0.375rem;
+  flex-wrap: wrap;
 }
 
 .enlace {
-  padding: var(--espacio-2) 0;
-  border-bottom: 1px solid transparent;
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
-  letter-spacing: var(--tracking-etiqueta);
+  padding: 0.5rem 0.875rem;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.76);
+  font-family: var(--fuente-cuerpo);
+  font-size: 0.9rem;
+  font-weight: 500;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
-  transition: color var(--transicion-rapida), border-color var(--transicion-rapida);
+  transition:
+    background-color var(--transicion-rapida),
+    color var(--transicion-rapida);
 }
 
 .enlace:hover {
-  color: var(--color-texto);
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.enlace:focus-visible {
+  outline: 2px solid #ecd0a4;
+  outline-offset: 2px;
 }
 
 .activo {
-  border-bottom-color: var(--color-texto);
-  color: var(--color-texto);
+  background-color: #9e4626;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.activo:hover {
+  background-color: #b0512e;
+  color: #ffffff;
 }
 
 .cuenta {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--espacio-3);
+  gap: 0.625rem;
+}
+
+.perfil {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.75rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: rgba(217, 122, 84, 0.22);
+  border: 1px solid rgba(217, 122, 84, 0.45);
+  color: #f5d6c6;
+  font-family: var(--fuente-titulos);
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .sesion {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.3;
+  align-items: flex-start;
+  line-height: 1.25;
 }
 
 .correo {
-  font-size: var(--texto-sm);
-  color: var(--color-texto);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #ffffff;
 }
 
 .rol {
-  font-size: var(--texto-xs);
-  letter-spacing: var(--tracking-etiqueta);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-texto-secundario);
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.botonCarrito,
+.botonSalir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-family: var(--fuente-cuerpo);
+  font-size: 0.825rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    color var(--transicion-rapida);
+}
+
+.botonCarrito {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.botonCarrito:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.35rem;
+  border-radius: 9999px;
+  background-color: #9e4626;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.botonSalir {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.botonSalir:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.botonCarrito:focus-visible,
+.botonSalir:focus-visible {
+  outline: 2px solid #ecd0a4;
+  outline-offset: 2px;
 }
 
 @media (max-width: 1023px) {
@@ -97,7 +212,7 @@
     grid-template-areas:
       'marca cuenta'
       'navegacion navegacion';
-    row-gap: var(--espacio-3);
+    row-gap: 0.65rem;
   }
 
   .marca {
@@ -108,27 +223,33 @@
     grid-area: cuenta;
   }
 
+  .perfil {
+    display: none;
+  }
+
   .navegacion {
     grid-area: navegacion;
     justify-content: flex-start;
-  }
-
-  .sesion {
-    display: none;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 }
 
 @media (max-width: 479px) {
-  .aviso {
-    display: none;
-  }
-
   .barra {
-    padding-top: var(--espacio-3);
-    padding-bottom: var(--espacio-2);
+    padding: 0.65rem var(--padding-lateral);
   }
 
   .navegacion {
-    gap: var(--espacio-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    width: 100%;
+    gap: 0.35rem;
+  }
+
+  .enlace {
+    text-align: center;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.825rem;
   }
 }

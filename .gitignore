@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+api/uploads/
 .env
 .env.local
 *.db

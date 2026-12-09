@@ -9,6 +9,13 @@ export interface CredencialesLogin {
   password: string;
 }
 
+export interface DatosRegistro {
+  email: string;
+  password: string;
+  rol: RolUsuario;
+  nombreCooperativa?: string;
+}
+
 interface RespuestaLoginApi {
   token: string;
   usuario: UsuarioAutenticado;
@@ -42,6 +49,24 @@ export const iniciarSesion = createAsyncThunk<
   const resultado = await solicitarApi<RespuestaLoginApi>('/api/auth/login', {
     metodo: 'POST',
     cuerpo: credenciales,
+  });
+
+  if (!resultado.ok) {
+    dispatch(registrarFallo({ mensaje: resultado.mensaje, codigo: resultado.codigo }));
+    return rejectWithValue(resultado.mensaje);
+  }
+
+  return resultado.datos;
+});
+
+export const registrarUsuario = createAsyncThunk<
+  RespuestaLoginApi,
+  DatosRegistro,
+  { rejectValue: string }
+>('auth/registrarUsuario', async (datos, { dispatch, rejectWithValue }) => {
+  const resultado = await solicitarApi<RespuestaLoginApi>('/api/auth/registro', {
+    metodo: 'POST',
+    cuerpo: datos,
   });
 
   if (!resultado.ok) {
@@ -115,6 +140,24 @@ const authSlice = createSlice({
         state.token = null;
         state.usuario = null;
         state.error = action.payload ?? 'Ocurrió un error inesperado al iniciar sesión.';
+      })
+      .addCase(registrarUsuario.pending, (state) => {
+        state.estado = 'cargando';
+        state.error = null;
+        state.codigoError = null;
+      })
+      .addCase(registrarUsuario.fulfilled, (state, action) => {
+        state.estado = 'listo';
+        state.token = action.payload.token;
+        state.usuario = action.payload.usuario;
+        state.error = null;
+        state.codigoError = null;
+      })
+      .addCase(registrarUsuario.rejected, (state, action) => {
+        state.estado = 'error';
+        state.token = null;
+        state.usuario = null;
+        state.error = action.payload ?? 'No se pudo crear la cuenta.';
       })
       .addCase(obtenerSesionActual.pending, (state) => {
         state.estado = 'cargando';

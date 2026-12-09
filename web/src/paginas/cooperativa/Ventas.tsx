@@ -107,7 +107,7 @@ export function Ventas({ token }: VentasProps) {
       <header className={estilos.encabezado}>
         <p className={estilos.sobreTitulo}>Resultados</p>
         <h1 id="titulo-ventas" className={estilos.titulo}>
-          Panel de <em>ventas</em>
+          Panel de ventas
         </h1>
         <p className={estilos.descripcion}>
           Consultá las ventas de pedidos entregados por producto y por mes. Podés
@@ -127,7 +127,12 @@ export function Ventas({ token }: VentasProps) {
         />
 
         <div className={estilos.accionesFiltro}>
-          <Boton type="submit" cargando={cargando} textoCargando="Filtrando...">
+          <Boton
+            type="submit"
+            className={estilos.botonFiltrar}
+            cargando={cargando}
+            textoCargando="Filtrando..."
+          >
             Filtrar por mes
           </Boton>
           <Boton

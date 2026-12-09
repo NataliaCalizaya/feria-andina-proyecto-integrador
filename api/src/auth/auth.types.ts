@@ -25,7 +25,15 @@ export interface RespuestaMe {
   usuario: UsuarioAutenticado;
 }
 
+export interface CrearUsuarioInput {
+  email: string;
+  passwordHash: string;
+  rol: RolUsuario;
+  nombreCooperativa?: string;
+}
+
 export interface AuthRepository {
   buscarPorEmail(email: string): Promise<UsuarioConCredenciales | null>;
   buscarPorId(id: number): Promise<UsuarioAutenticado | null>;
+  crearUsuario(datos: CrearUsuarioInput): Promise<UsuarioAutenticado>;
 }

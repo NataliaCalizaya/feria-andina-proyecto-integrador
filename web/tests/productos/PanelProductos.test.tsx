@@ -102,6 +102,9 @@ describe('RF2 · Panel de productos y stock', () => {
     await waitFor(() => {
       expect(screen.getByText('Camino de mesa')).toBeInTheDocument();
     });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Producto "Camino de mesa" creado con éxito.',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Editar Camino de mesa' }));
     fireEvent.change(screen.getByLabelText('Stock disponible'), {
@@ -187,5 +190,79 @@ describe('RF2 · Panel de productos y stock', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Ingresá el nombre del producto.');
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('permite subir una imagen al crear un producto y muestra la vista previa', async () => {
+    abrirPanelDeProductos();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionCooperativa())
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 20 }))
+      .mockResolvedValueOnce(
+        respuestaJson(
+          { imagenUrl: '/api/uploads/productos/poncho-demo.png' },
+          201,
+        ),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson(
+          {
+            producto: {
+              id: 25,
+              cooperativaId: 1,
+              nombre: 'Poncho salteño',
+              precio: 90000,
+              stock: 4,
+              imagenUrl: '/api/uploads/productos/poncho-demo.png',
+            },
+          },
+          201,
+        ),
+      );
+
+    renderizarApp();
+    completarCredenciales('coop@feriaandina.org', 'coop1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(screen.getByText('Todavía no cargaste productos.')).toBeInTheDocument();
+    });
+
+    const archivoPng = new File(['contenido-png'], 'poncho.png', {
+      type: 'image/png',
+    });
+    fireEvent.change(screen.getByLabelText('Imagen del producto (opcional)'), {
+      target: { files: [archivoPng] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByAltText('Vista previa del producto')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Nombre del producto'), {
+      target: { value: 'Poncho salteño' },
+    });
+    fireEvent.change(screen.getByLabelText('Precio (ARS)'), {
+      target: { value: '90000' },
+    });
+    fireEvent.change(screen.getByLabelText('Stock disponible'), {
+      target: { value: '4' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar producto' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Producto "Poncho salteño" creado con éxito.',
+      );
+    });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/productos/imagen',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    expect(screen.getByAltText('Poncho salteño')).toHaveAttribute(
+      'src',
+      '/api/uploads/productos/poncho-demo.png',
+    );
   });
 });

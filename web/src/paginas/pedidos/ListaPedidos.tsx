@@ -112,15 +112,7 @@ export function ListaPedidos({ token, rol }: ListaPedidosProps) {
           {esCooperativa ? 'Gestión de pedidos' : 'Tu historial'}
         </p>
         <h1 id="titulo-pedidos" className={estilos.titulo}>
-          {esCooperativa ? (
-            <>
-              Pedidos <em>recibidos</em>
-            </>
-          ) : (
-            <>
-              Mis <em>pedidos</em>
-            </>
-          )}
+          {esCooperativa ? 'Pedidos recibidos' : 'Mis pedidos'}
         </h1>
         <p className={estilos.descripcion}>
           {esCooperativa

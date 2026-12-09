@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Boton } from '../../componentes/Boton';
 import { Campo } from '../../componentes/Campo';
 import { EstadoCarga, EstadoVacio } from '../../componentes/EstadoVacio';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
+import { ImagenProducto } from '../../componentes/ImagenProducto';
 import { MensajeError, varianteDesdeCodigo } from '../../componentes/MensajeError';
 import { Modal } from '../../componentes/Modal';
 import { Paginacion } from '../../componentes/Paginacion';
@@ -15,6 +16,7 @@ import {
   listarProductos,
   limpiarEliminacionProducto,
   limpiarFormularioProducto,
+  subirImagenProducto,
   type Producto,
 } from '../../features/productos/productosSlice';
 import { etiquetaStock, varianteStock } from '../../utilidades/estados';
@@ -22,12 +24,37 @@ import { formatearMoneda } from '../../utilidades/formato';
 import estilos from './Productos.module.css';
 
 const LIMITE_PRODUCTOS = 20;
+const TAMANO_MAX_IMAGEN_BYTES = 3 * 1024 * 1024;
+const TIPOS_IMAGEN_PERMITIDOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+interface ImagenPendiente {
+  tipoMime: string;
+  contenidoBase64: string;
+  vistaPrevia: string;
+  nombreArchivo: string;
+}
+
+function leerArchivoComoDataUrl(archivo: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => {
+      if (typeof lector.result === 'string') {
+        resolve(lector.result);
+      } else {
+        reject(new Error('No se pudo leer la imagen seleccionada.'));
+      }
+    };
+    lector.onerror = () => reject(new Error('No se pudo leer la imagen seleccionada.'));
+    lector.readAsDataURL(archivo);
+  });
+}
 
 interface BorradorProducto {
   id: number | null;
   nombre: string;
   precio: string;
   stock: string;
+  imagenUrl: string | null;
 }
 
 const BORRADOR_VACIO: BorradorProducto = {
@@ -35,6 +62,7 @@ const BORRADOR_VACIO: BorradorProducto = {
   nombre: '',
   precio: '',
   stock: '',
+  imagenUrl: null,
 };
 
 function validarBorrador(borrador: BorradorProducto): string | null {
@@ -86,8 +114,12 @@ export function Productos({ token }: ProductosProps) {
   } = useAppSelector((state) => state.productos);
 
   const [borrador, setBorrador] = useState<BorradorProducto>(BORRADOR_VACIO);
+  const [imagenPendiente, setImagenPendiente] = useState<ImagenPendiente | null>(null);
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
+  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const [productoAEliminar, setProductoAEliminar] = useState<Producto | null>(null);
+  const inputImagenRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     void dispatch(listarProductos({ token, pagina: 1, limite: LIMITE_PRODUCTOS }));
@@ -100,6 +132,18 @@ export function Productos({ token }: ProductosProps) {
     };
   }, [dispatch]);
 
+  useEffect(() => {
+    if (mensajeExito === null) {
+      return;
+    }
+    const temporizador = window.setTimeout(() => {
+      setMensajeExito(null);
+    }, 5000);
+    return () => {
+      window.clearTimeout(temporizador);
+    };
+  }, [mensajeExito]);
+
   const cargando = estado === 'cargando';
   const editando = borrador.id !== null;
   const mensajeFormulario = errorLocal ?? errorFormulario;
@@ -110,7 +154,11 @@ export function Productos({ token }: ProductosProps) {
 
   function limpiarBorrador(): void {
     setBorrador(BORRADOR_VACIO);
+    setImagenPendiente(null);
     setErrorLocal(null);
+    if (inputImagenRef.current !== null) {
+      inputImagenRef.current.value = '';
+    }
     dispatch(limpiarFormularioProducto());
   }
 
@@ -120,13 +168,68 @@ export function Productos({ token }: ProductosProps) {
       nombre: producto.nombre,
       precio: String(producto.precio),
       stock: String(producto.stock),
+      imagenUrl: producto.imagenUrl ?? null,
     });
+    setImagenPendiente(null);
+    if (inputImagenRef.current !== null) {
+      inputImagenRef.current.value = '';
+    }
     setErrorLocal(null);
+    setMensajeExito(null);
     dispatch(limpiarFormularioProducto());
+  }
+
+  async function manejarSeleccionImagen(
+    evento: ChangeEvent<HTMLInputElement>,
+  ): Promise<void> {
+    const archivo = evento.target.files?.[0];
+    if (!archivo) {
+      return;
+    }
+
+    if (!TIPOS_IMAGEN_PERMITIDOS.has(archivo.type)) {
+      setErrorLocal('Formato no permitido. Elegí una imagen JPG, PNG o WebP.');
+      evento.target.value = '';
+      return;
+    }
+
+    if (archivo.size > TAMANO_MAX_IMAGEN_BYTES) {
+      setErrorLocal('La imagen supera el máximo de 3 MB.');
+      evento.target.value = '';
+      return;
+    }
+
+    try {
+      const dataUrl = await leerArchivoComoDataUrl(archivo);
+      const coma = dataUrl.indexOf(',');
+      if (coma === -1) {
+        setErrorLocal('No se pudo procesar la imagen seleccionada.');
+        return;
+      }
+
+      setErrorLocal(null);
+      setImagenPendiente({
+        tipoMime: archivo.type,
+        contenidoBase64: dataUrl.slice(coma + 1),
+        vistaPrevia: dataUrl,
+        nombreArchivo: archivo.name,
+      });
+    } catch {
+      setErrorLocal('No se pudo leer el archivo de imagen.');
+    }
+  }
+
+  function quitarImagen(): void {
+    setImagenPendiente(null);
+    setBorrador((previo) => ({ ...previo, imagenUrl: null }));
+    if (inputImagenRef.current !== null) {
+      inputImagenRef.current.value = '';
+    }
   }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
+    setMensajeExito(null);
 
     const errorValidacion = validarBorrador(borrador);
     if (errorValidacion !== null) {
@@ -136,16 +239,39 @@ export function Productos({ token }: ProductosProps) {
 
     setErrorLocal(null);
 
+    let imagenUrlFinal: string | null = borrador.imagenUrl;
+    if (imagenPendiente !== null) {
+      setSubiendoImagen(true);
+      const subida = await dispatch(
+        subirImagenProducto({
+          token,
+          tipoMime: imagenPendiente.tipoMime,
+          contenidoBase64: imagenPendiente.contenidoBase64,
+        }),
+      );
+      setSubiendoImagen(false);
+
+      if (!subirImagenProducto.fulfilled.match(subida)) {
+        setErrorLocal(subida.payload ?? 'No se pudo subir la imagen del producto.');
+        return;
+      }
+      imagenUrlFinal = subida.payload;
+    }
+
     const datos = {
       nombre: borrador.nombre.trim(),
       precio: Number(borrador.precio),
       stock: Number(borrador.stock),
+      ...(imagenUrlFinal !== null || borrador.id !== null
+        ? { imagenUrl: imagenUrlFinal }
+        : {}),
     };
 
     if (borrador.id === null) {
       const resultado = await dispatch(crearProducto({ token, datos }));
       if (crearProducto.fulfilled.match(resultado)) {
         limpiarBorrador();
+        setMensajeExito(`Producto "${resultado.payload.nombre}" creado con éxito.`);
       }
       return;
     }
@@ -155,6 +281,7 @@ export function Productos({ token }: ProductosProps) {
     );
     if (actualizarProducto.fulfilled.match(resultado)) {
       limpiarBorrador();
+      setMensajeExito(`Producto "${resultado.payload.nombre}" actualizado con éxito.`);
     }
   }
 
@@ -190,9 +317,18 @@ export function Productos({ token }: ProductosProps) {
       clave: 'producto',
       encabezado: 'Producto',
       render: (producto) => (
-        <div className={estilos.celdaProducto}>
-          <span className={estilos.nombreProducto}>{producto.nombre}</span>
-          <span className={estilos.idProducto}>Producto #{producto.id}</span>
+        <div className={estilos.celdaProductoFila}>
+          <div className={estilos.miniatura}>
+            <ImagenProducto
+              id={producto.id}
+              nombre={producto.nombre}
+              imagenUrl={producto.imagenUrl}
+            />
+          </div>
+          <div className={estilos.celdaProducto}>
+            <span className={estilos.nombreProducto}>{producto.nombre}</span>
+            <span className={estilos.idProducto}>Producto #{producto.id}</span>
+          </div>
         </div>
       ),
     },
@@ -247,7 +383,7 @@ export function Productos({ token }: ProductosProps) {
       <header className={estilos.encabezado}>
         <p className={estilos.sobreTitulo}>Catálogo propio</p>
         <h1 id="titulo-productos" className={estilos.titulo}>
-          Mis <em>productos</em> y stock
+          Mis productos y stock
         </h1>
         <p className={estilos.descripcion}>
           Cargá piezas nuevas, actualizá precios y mantené el stock al día. El stock se
@@ -303,9 +439,52 @@ export function Productos({ token }: ProductosProps) {
             step={1}
             inputMode="numeric"
             requerido
-            deshabilitado={guardando}
+            deshabilitado={guardando || subiendoImagen}
             ayuda="Las unidades se descuentan al confirmar cada pedido."
           />
+
+          <div className={estilos.campoArchivo}>
+            <label htmlFor="producto-imagen" className={estilos.etiquetaArchivo}>
+              Imagen del producto (opcional)
+            </label>
+            <input
+              ref={inputImagenRef}
+              id="producto-imagen"
+              name="imagen"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className={estilos.entradaArchivo}
+              onChange={(evento) => void manejarSeleccionImagen(evento)}
+              disabled={guardando || subiendoImagen}
+            />
+            <p className={estilos.ayudaArchivo}>
+              Formatos JPG, PNG o WebP hasta 3 MB.
+            </p>
+
+            {(imagenPendiente !== null ||
+              (borrador.imagenUrl !== null && borrador.imagenUrl.length > 0)) && (
+              <div className={estilos.previaCaja}>
+                <img
+                  src={imagenPendiente?.vistaPrevia ?? borrador.imagenUrl ?? undefined}
+                  alt="Vista previa del producto"
+                  className={estilos.previaImagen}
+                />
+                <div className={estilos.previaMeta}>
+                  <span className={estilos.previaNombre}>
+                    {imagenPendiente?.nombreArchivo ?? 'Imagen actual cargada'}
+                  </span>
+                  <Boton
+                    variante="secundario"
+                    tamano="compacto"
+                    onClick={quitarImagen}
+                    disabled={guardando || subiendoImagen}
+                  >
+                    Quitar imagen
+                  </Boton>
+                </div>
+              </div>
+            )}
+          </div>
 
           {mensajeFormulario !== null && (
             <MensajeError
@@ -314,7 +493,12 @@ export function Productos({ token }: ProductosProps) {
             />
           )}
 
-          <Boton type="submit" cargando={guardando} textoCargando="Guardando..." anchoCompleto>
+          <Boton
+            type="submit"
+            cargando={guardando || subiendoImagen}
+            textoCargando={subiendoImagen ? 'Subiendo imagen...' : 'Guardando...'}
+            anchoCompleto
+          >
             {editando ? 'Guardar cambios' : 'Agregar producto'}
           </Boton>
         </form>
@@ -361,6 +545,27 @@ export function Productos({ token }: ProductosProps) {
           )}
         </div>
       </div>
+
+      {mensajeExito !== null && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={estilos.toast}
+        >
+          <span className={estilos.toastIcono} aria-hidden="true">
+            ✓
+          </span>
+          <p className={estilos.toastTexto}>{mensajeExito}</p>
+          <button
+            type="button"
+            className={estilos.toastCerrar}
+            onClick={() => setMensajeExito(null)}
+            aria-label="Cerrar aviso"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       <Modal
         abierto={productoAEliminar !== null}

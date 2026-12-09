@@ -16,6 +16,11 @@ export interface DatosProductoForm {
   nombre: string;
   precio: number;
   stock: number;
+  imagenUrl?: string | null;
+}
+
+interface RespuestaImagenApi {
+  imagenUrl: string;
 }
 
 interface RespuestaProductosApi {
@@ -64,13 +69,17 @@ const initialState: EstadoProductos = {
 
 export const listarProductos = createAsyncThunk<
   RespuestaProductosApi,
-  { token: string; pagina: number; limite: number },
+  { token: string; pagina: number; limite: number; cooperativaId?: number },
   { rejectValue: string }
->('productos/listar', async ({ token, pagina, limite }, { dispatch, rejectWithValue }) => {
-  const resultado = await solicitarApi<RespuestaProductosApi>(
-    `/api/productos?pagina=${pagina}&limite=${limite}`,
-    { token },
-  );
+>(
+  'productos/listar',
+  async ({ token, pagina, limite, cooperativaId }, { dispatch, rejectWithValue }) => {
+    const filtroCoop =
+      cooperativaId !== undefined ? `&cooperativaId=${cooperativaId}` : '';
+    const resultado = await solicitarApi<RespuestaProductosApi>(
+      `/api/productos?pagina=${pagina}&limite=${limite}${filtroCoop}`,
+      { token },
+    );
 
   if (!resultado.ok) {
     if (resultado.codigo === 401) {
@@ -84,6 +93,33 @@ export const listarProductos = createAsyncThunk<
 
   return resultado.datos;
 });
+
+export const subirImagenProducto = createAsyncThunk<
+  string,
+  { token: string; tipoMime: string; contenidoBase64: string },
+  { rejectValue: string }
+>(
+  'productos/subirImagen',
+  async ({ token, tipoMime, contenidoBase64 }, { dispatch, rejectWithValue }) => {
+    const resultado = await solicitarApi<RespuestaImagenApi>('/api/productos/imagen', {
+      metodo: 'POST',
+      token,
+      cuerpo: { tipoMime, contenidoBase64 },
+    });
+
+    if (!resultado.ok) {
+      if (resultado.codigo === 401) {
+        dispatch(sesionExpirada());
+      }
+      dispatch(
+        registrarCodigoErrorProductos({ alcance: 'formulario', codigo: resultado.codigo }),
+      );
+      return rejectWithValue(resultado.mensaje);
+    }
+
+    return resultado.datos.imagenUrl;
+  },
+);
 
 export const crearProducto = createAsyncThunk<
   Producto,
