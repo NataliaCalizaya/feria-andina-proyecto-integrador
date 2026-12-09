@@ -273,6 +273,21 @@ export function crearProductosRouter(
           return;
         }
 
+        let cooperativaFiltroComprador: number | undefined;
+        if (
+          usuario.rol === 'comprador' &&
+          req.query.cooperativaId !== undefined
+        ) {
+          const parsedCoop = parsearEnteroPositivo(req.query.cooperativaId);
+          if (parsedCoop === null) {
+            res.status(400).json({
+              error: 'El parámetro cooperativaId debe ser un entero positivo.',
+            });
+            return;
+          }
+          cooperativaFiltroComprador = parsedCoop;
+        }
+
         const filtro =
           usuario.rol === 'cooperativa' && usuario.cooperativaId !== null
             ? {
@@ -280,10 +295,16 @@ export function crearProductosRouter(
                 pagina: paginacion.pagina,
                 limite: paginacion.limite,
               }
-            : {
-                pagina: paginacion.pagina,
-                limite: paginacion.limite,
-              };
+            : cooperativaFiltroComprador !== undefined
+              ? {
+                  cooperativaId: cooperativaFiltroComprador,
+                  pagina: paginacion.pagina,
+                  limite: paginacion.limite,
+                }
+              : {
+                  pagina: paginacion.pagina,
+                  limite: paginacion.limite,
+                };
 
         const productos = await repositorio.listar(filtro);
 

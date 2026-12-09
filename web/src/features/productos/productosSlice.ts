@@ -69,13 +69,17 @@ const initialState: EstadoProductos = {
 
 export const listarProductos = createAsyncThunk<
   RespuestaProductosApi,
-  { token: string; pagina: number; limite: number },
+  { token: string; pagina: number; limite: number; cooperativaId?: number },
   { rejectValue: string }
->('productos/listar', async ({ token, pagina, limite }, { dispatch, rejectWithValue }) => {
-  const resultado = await solicitarApi<RespuestaProductosApi>(
-    `/api/productos?pagina=${pagina}&limite=${limite}`,
-    { token },
-  );
+>(
+  'productos/listar',
+  async ({ token, pagina, limite, cooperativaId }, { dispatch, rejectWithValue }) => {
+    const filtroCoop =
+      cooperativaId !== undefined ? `&cooperativaId=${cooperativaId}` : '';
+    const resultado = await solicitarApi<RespuestaProductosApi>(
+      `/api/productos?pagina=${pagina}&limite=${limite}${filtroCoop}`,
+      { token },
+    );
 
   if (!resultado.ok) {
     if (resultado.codigo === 401) {

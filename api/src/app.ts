@@ -5,6 +5,9 @@ import { obtenerSecretoAuth } from './auth/auth.crypto.js';
 import { crearAuthRepositoryMySql } from './auth/auth.repository.js';
 import { crearAuthRouter } from './auth/auth.router.js';
 import type { AuthRepository } from './auth/auth.types.js';
+import { crearCooperativasRepositoryMySql } from './cooperativas/cooperativas.repository.js';
+import { crearCooperativasRouter } from './cooperativas/cooperativas.router.js';
+import type { CooperativasRepository } from './cooperativas/cooperativas.types.js';
 import { manejarErrores } from './middlewares/error.middleware.js';
 import { crearPedidosRepositoryMySql } from './pedidos/pedidos.repository.js';
 import { crearPedidosRouter } from './pedidos/pedidos.router.js';
@@ -23,6 +26,7 @@ export interface RespuestaHealth {
 
 export interface OpcionesApp {
   authRepository?: AuthRepository;
+  cooperativasRepository?: CooperativasRepository;
   productosRepository?: ProductosRepository;
   pedidosRepository?: PedidosRepository;
   ventasRepository?: VentasRepository;
@@ -35,6 +39,8 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
   app.use(express.json({ limit: '6mb' }));
 
   const authRepository = opciones.authRepository ?? crearAuthRepositoryMySql(db);
+  const cooperativasRepository =
+    opciones.cooperativasRepository ?? crearCooperativasRepositoryMySql(db);
   const productosRepository =
     opciones.productosRepository ?? crearProductosRepositoryMySql(db);
   const pedidosRepository =
@@ -56,6 +62,10 @@ export function crearApp(db: Pool, opciones: OpcionesApp = {}): Express {
   });
 
   app.use('/api/auth', crearAuthRouter(authRepository, authSecret));
+  app.use(
+    '/api/cooperativas',
+    crearCooperativasRouter(cooperativasRepository, authSecret),
+  );
   app.use(
     '/api/productos',
     crearProductosRouter(productosRepository, authSecret, directorioImagenes),

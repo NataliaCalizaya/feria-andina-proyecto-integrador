@@ -295,4 +295,65 @@ describe('RF2 · ABM de productos y stock (/api/productos)', () => {
       await rm(dirTemp, { recursive: true, force: true });
     }
   });
+
+  it('GET /api/cooperativas y GET /api/productos?cooperativaId permiten filtrar el catálogo sin romper aislamiento', async () => {
+    const appConCoops = crearApp(db, {
+      cooperativasRepository: {
+        async listar() {
+          return [
+            { id: 1, nombre: 'Tejedoras del Valle', cantidadProductos: 1 },
+            { id: 2, nombre: 'Cerámica de la Puna', cantidadProductos: 1 },
+          ];
+        },
+      },
+      productosRepository: crearRepositorioProductosEnMemoria([
+        {
+          id: 1,
+          cooperativaId: 1,
+          nombre: 'Poncho de llama',
+          precio: 85000,
+          stock: 5,
+          imagenUrl: null,
+        },
+        {
+          id: 2,
+          cooperativaId: 2,
+          nombre: 'Mate de cerámica',
+          precio: 15000,
+          stock: 10,
+          imagenUrl: null,
+        },
+      ]),
+      authSecret: SECRETO_TEST,
+    });
+
+    const resCoopsSinToken = await request(appConCoops).get('/api/cooperativas');
+    expect(resCoopsSinToken.status).toBe(401);
+
+    const resCoops = await request(appConCoops)
+      .get('/api/cooperativas')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resCoops.status).toBe(200);
+    expect(resCoops.body.cooperativas).toHaveLength(2);
+
+    const resFiltrado = await request(appConCoops)
+      .get('/api/productos?cooperativaId=2')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resFiltrado.status).toBe(200);
+    expect(resFiltrado.body.productos).toHaveLength(1);
+    expect(resFiltrado.body.productos[0].cooperativaId).toBe(2);
+
+    const resInvalido = await request(appConCoops)
+      .get('/api/productos?cooperativaId=abc')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resInvalido.status).toBe(400);
+
+    // Una cooperativa sigue viendo únicamente sus propios productos aunque pase ?cooperativaId=2.
+    const resCoopAislada = await request(appConCoops)
+      .get('/api/productos?cooperativaId=2')
+      .set('Authorization', `Bearer ${tokenCoop1}`);
+    expect(resCoopAislada.status).toBe(200);
+    expect(resCoopAislada.body.productos).toHaveLength(1);
+    expect(resCoopAislada.body.productos[0].cooperativaId).toBe(1);
+  });
 });

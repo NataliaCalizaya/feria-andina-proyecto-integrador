@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import imagenBannerAndino from '../../assets/catalogo-banner-andino.jpg';
+import { solicitarApi } from '../../api/cliente';
 import { Banner } from '../../componentes/Banner';
 import { Boton } from '../../componentes/Boton';
 import { EstadoCarga, EstadoVacio } from '../../componentes/EstadoVacio';
@@ -15,8 +17,15 @@ import estilos from './Catalogo.module.css';
 
 const LIMITE_CATALOGO = 12;
 
-const IMAGEN_BANNER =
-  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Otavalo_Artisan_Market_-_Andes_Mountains_-_South_America_-_photograph_018.JPG/960px-Otavalo_Artisan_Market_-_Andes_Mountains_-_South_America_-_photograph_018.JPG';
+interface CooperativaResumen {
+  id: number;
+  nombre: string;
+  cantidadProductos: number;
+}
+
+interface RespuestaCooperativasApi {
+  cooperativas: CooperativaResumen[];
+}
 
 export interface CatalogoProps {
   token: string;
@@ -28,14 +37,62 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
   const { items, estado, error, codigoError, pagina, limite, haySiguiente } =
     useAppSelector((state) => state.productos);
 
+  const [cooperativas, setCooperativas] = useState<CooperativaResumen[]>([]);
+  const [cooperativaSeleccionada, setCooperativaSeleccionada] = useState<number | null>(
+    null,
+  );
+
   useEffect(() => {
     void dispatch(listarProductos({ token, pagina: 1, limite: LIMITE_CATALOGO }));
   }, [dispatch, token]);
 
+  useEffect(() => {
+    let activo = true;
+    void solicitarApi<RespuestaCooperativasApi>('/api/cooperativas', { token }).then(
+      (resultado) => {
+        if (activo && resultado.ok) {
+          setCooperativas(resultado.datos.cooperativas);
+        }
+      },
+    );
+    return () => {
+      activo = false;
+    };
+  }, [token]);
+
+  const nombresCooperativa = useMemo(() => {
+    const mapa = new Map<number, string>();
+    for (const coop of cooperativas) {
+      mapa.set(coop.id, coop.nombre);
+    }
+    return mapa;
+  }, [cooperativas]);
+
   const cargando = estado === 'cargando';
 
+  function seleccionarCooperativa(cooperativaId: number | null): void {
+    setCooperativaSeleccionada(cooperativaId);
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: 1,
+        limite: LIMITE_CATALOGO,
+        ...(cooperativaId !== null ? { cooperativaId } : {}),
+      }),
+    );
+  }
+
   function irAPagina(nuevaPagina: number): void {
-    void dispatch(listarProductos({ token, pagina: nuevaPagina, limite }));
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: nuevaPagina,
+        limite,
+        ...(cooperativaSeleccionada !== null
+          ? { cooperativaId: cooperativaSeleccionada }
+          : {}),
+      }),
+    );
   }
 
   function agregar(productoId: number): void {
@@ -59,8 +116,8 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
         sobreTitulo="Feria Andina"
         titulo="Piezas hechas a mano"
         descripcion="Explorá el catálogo de las cooperativas de la Puna y los Valles y armá tu pedido directo."
-        imagenUrl={IMAGEN_BANNER}
-        imagenAlt="Mercado artesanal andino con textiles y piezas hechas a mano"
+        imagenUrl={imagenBannerAndino}
+        imagenAlt="Puesto artesanal andino con platería, cerámica, marroquinería, instrumentos y cerros coloridos de fondo"
         accion={
           <Boton variante="primario" onClick={irAlCatalogo}>
             Explorar catálogo
@@ -74,11 +131,53 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
             Catálogo de artesanías
           </h1>
           <p className={estilos.descripcion}>
-            Elegí los productos que necesites y confirmá tu pedido por
-            cooperativa.
+            Elegí una cooperativa para explorar sus piezas y confirmar tu pedido.
           </p>
         </div>
       </header>
+
+      {cooperativas.length > 0 && (
+        <section
+          className={estilos.filtroCooperativas}
+          aria-label="Cooperativas de la feria"
+        >
+          <p className={estilos.etiquetaFiltro}>Cooperativas de la feria</p>
+          <div className={estilos.pillsCooperativas}>
+            <button
+              type="button"
+              className={
+                cooperativaSeleccionada === null
+                  ? estilos.pillActiva
+                  : estilos.pillCooperativa
+              }
+              aria-pressed={cooperativaSeleccionada === null}
+              onClick={() => seleccionarCooperativa(null)}
+              disabled={cargando}
+            >
+              Todas las cooperativas
+            </button>
+            {cooperativas.map((coop) => (
+              <button
+                key={coop.id}
+                type="button"
+                className={
+                  cooperativaSeleccionada === coop.id
+                    ? estilos.pillActiva
+                    : estilos.pillCooperativa
+                }
+                aria-pressed={cooperativaSeleccionada === coop.id}
+                onClick={() => seleccionarCooperativa(coop.id)}
+                disabled={cargando}
+              >
+                <span>{coop.nombre}</span>
+                <span className={estilos.pillCantidad}>
+                  {coop.cantidadProductos}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {error !== null && (
         <MensajeError variante={varianteDesdeCodigo(codigoError)} mensaje={error}>
@@ -97,7 +196,21 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
       {!cargando && error === null && items.length === 0 && (
         <EstadoVacio
           titulo="No hay productos disponibles"
-          descripcion="Todavía ninguna cooperativa publicó piezas en el catálogo. Volvé a intentar más tarde."
+          descripcion={
+            cooperativaSeleccionada !== null
+              ? 'Esta cooperativa todavía no publicó productos. Probá seleccionando otra.'
+              : 'Todavía ninguna cooperativa publicó piezas en el catálogo. Volvé a intentar más tarde.'
+          }
+          accion={
+            cooperativaSeleccionada !== null ? (
+              <Boton
+                variante="secundario"
+                onClick={() => seleccionarCooperativa(null)}
+              >
+                Ver todas las cooperativas
+              </Boton>
+            ) : undefined
+          }
         />
       )}
 
@@ -133,7 +246,8 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
 
                   <h2 className={estilos.nombre}>{producto.nombre}</h2>
                   <p className={estilos.procedencia}>
-                    Cooperativa #{producto.cooperativaId}
+                    {nombresCooperativa.get(producto.cooperativaId) ??
+                      `Cooperativa #${producto.cooperativaId}`}
                   </p>
 
                   <div className={estilos.pie}>

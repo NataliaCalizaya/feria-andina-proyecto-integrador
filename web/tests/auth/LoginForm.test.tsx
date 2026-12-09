@@ -72,7 +72,8 @@ describe('RF1 · Pantalla de login y sesión', () => {
   it('inicia sesión como comprador y redirige al catálogo', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(sesionComprador())
-      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }));
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }))
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }));
 
     renderizarApp();
     completarCredenciales('comprador@feriaandina.org', 'compra1234');
@@ -93,7 +94,8 @@ describe('RF1 · Pantalla de login y sesión', () => {
     window.location.hash = '#/cooperativa/productos';
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(sesionComprador())
-      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }));
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 12 }))
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }));
 
     renderizarApp();
     completarCredenciales('comprador@feriaandina.org', 'compra1234');
@@ -245,7 +247,8 @@ describe('RF1 · Pantalla de login y sesión', () => {
       )
       .mockResolvedValueOnce(
         respuestaJson({ productos: [], pagina: 1, limite: 12 }),
-      );
+      )
+      .mockResolvedValueOnce(respuestaJson({ cooperativas: [] }));
 
     renderizarApp();
 
