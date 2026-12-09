@@ -172,4 +172,73 @@ describe('RF1 · Pantalla de login y sesión', () => {
       screen.getByRole('button', { name: 'Reintentar' }),
     ).toBeInTheDocument();
   });
+
+  it('permite alternar la visibilidad de la contraseña', () => {
+    renderizarApp();
+
+    const campoPassword = screen.getByLabelText('Contraseña');
+    expect(campoPassword).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(campoPassword).toHaveAttribute('type', 'text');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(campoPassword).toHaveAttribute('type', 'password');
+  });
+
+  it('muestra la ayuda de recuperación al hacer clic en "¿Olvidaste tu contraseña?"', () => {
+    renderizarApp();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '¿Olvidaste tu contraseña?' }),
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /contactá a la administración de Feria Andina/i,
+    );
+  });
+
+  it('permite cambiar a "Crear usuario nuevo" y registrar un comprador', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        respuestaJson(
+          {
+            token: 'token-nuevo',
+            usuario: {
+              id: 9,
+              email: 'nuevo@feriaandina.org',
+              rol: 'comprador',
+              cooperativaId: null,
+            },
+          },
+          201,
+        ),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson({ productos: [], pagina: 1, limite: 12 }),
+      );
+
+    renderizarApp();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Crear usuario nuevo' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Creá tu cuenta' }),
+    ).toBeInTheDocument();
+
+    completarCredenciales('nuevo@feriaandina.org', 'clave123');
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Catálogo de artesanías' }),
+      ).toBeInTheDocument();
+    });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/auth/registro',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
 });

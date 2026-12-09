@@ -10,6 +10,7 @@ export interface LayoutProps {
   cantidadCarrito: number;
   onAbrirCarrito: () => void;
   onCerrarSesion: () => void;
+  pantallaCompleta?: boolean;
   children: ReactNode;
 }
 
@@ -19,8 +20,29 @@ export function Layout({
   cantidadCarrito,
   onAbrirCarrito,
   onCerrarSesion,
+  pantallaCompleta = false,
   children,
 }: LayoutProps) {
+  if (pantallaCompleta) {
+    return (
+      <div className={estilos.paginaCompleta}>
+        <a
+          className={estilos.saltar}
+          href="#contenido"
+          onClick={(evento) => {
+            evento.preventDefault();
+            document.getElementById('contenido')?.focus();
+          }}
+        >
+          Saltar al contenido
+        </a>
+        <main id="contenido" className={estilos.contenidoCompleto} tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className={estilos.pagina}>
       <a
@@ -47,7 +69,7 @@ export function Layout({
       </main>
 
       <footer className={estilos.pie}>
-        <p>Feria Andina · Cooperativa artesanal de los Andes</p>
+        <p>Feria Andina - Cooperativa artesanal</p>
       </footer>
     </div>
   );

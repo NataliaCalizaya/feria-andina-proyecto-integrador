@@ -81,7 +81,7 @@ Feria-Andina-Integrador/
    - RF5: `GET /api/ventas/resumen` (filtro opcional `?mes=YYYY-MM`)
    - RF4: `GET /api/pedidos` y `PATCH /api/pedidos/:id/estado`
    - Usuarios demo (`api/sql/02-seed.sql`):
-     - Cooperativa: `coop@feriaandina.org` / `coop1234`
+     - Cooperativa: `<!-- coop@feriaandina.org -->` / `coop1234`
      - Comprador: `comprador@feriaandina.org` / `compra1234`
        (único comprador demo; todos los pedidos de ejemplo son suyos)
 
@@ -156,7 +156,7 @@ Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `reci
 | Riesgo | Qué hacemos si pasa |
 |---|---|
 | Una historia se atrasa y bloquea a las que dependen de ella | La dividimos y entregamos primero la parte que desbloquea a las demás |
-| El panel de ventas (L) no entra en el Sprint 2 | Entregamos primero las ventas por producto y después el corte por mes |
+| El panel de ventas (L) no entra en el Sprint 2 | Entregamos primero las ventas por producto y después el corte por mes |hazlo
 | Dos pedidos simultáneos superan el stock | Validamos y descontamos en una misma transacción, y agregamos un test de concurrencia |
 | Una cooperativa accede a datos de otra | Frenamos el merge, corregimos y agregamos un test que reproduzca el caso |
 | La pantalla se ve mal en celular | Lo registramos como issue y no cerramos la historia hasta corregirlo |

@@ -247,7 +247,7 @@ export function Productos({ token }: ProductosProps) {
       <header className={estilos.encabezado}>
         <p className={estilos.sobreTitulo}>Catálogo propio</p>
         <h1 id="titulo-productos" className={estilos.titulo}>
-          Mis <em>productos</em> y stock
+          Mis productos y stock
         </h1>
         <p className={estilos.descripcion}>
           Cargá piezas nuevas, actualizá precios y mantené el stock al día. El stock se

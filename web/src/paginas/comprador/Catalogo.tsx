@@ -57,12 +57,8 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
     <section className={estilos.pagina} aria-labelledby="titulo-catalogo">
       <Banner
         sobreTitulo="Feria Andina"
-        titulo={
-          <>
-            Piezas únicas <em>artesanales</em>
-          </>
-        }
-        descripcion="Conocé el mercado local y descubrí el trabajo de las cooperativas de los Andes."
+        titulo="Piezas hechas a mano"
+        descripcion="Explorá el catálogo de las cooperativas de la Puna y los Valles y armá tu pedido directo."
         imagenUrl={IMAGEN_BANNER}
         imagenAlt="Mercado artesanal andino con textiles y piezas hechas a mano"
         accion={
@@ -74,13 +70,12 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
 
       <header className={estilos.encabezado}>
         <div>
-          <p className={estilos.sobreTitulo}>Selección de temporada</p>
           <h1 id="titulo-catalogo" className={estilos.titulo}>
-            Catálogo de <em>artesanías</em>
+            Catálogo de artesanías
           </h1>
           <p className={estilos.descripcion}>
-            Piezas únicas tejidas y moldeadas a mano. Elegí tus favoritas y armá un
-            pedido por cooperativa.
+            Elegí los productos que necesites y confirmá tu pedido por
+            cooperativa.
           </p>
         </div>
       </header>

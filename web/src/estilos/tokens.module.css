@@ -24,8 +24,8 @@
   --color-peligro-suave: #f4e3e0;
   --color-foco: #a4553a;
 
-  --fuente-titulos: Georgia, 'Times New Roman', serif;
-  --fuente-cuerpo: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulos: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-cuerpo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --texto-xs: 0.6875rem;
   --texto-sm: 0.8125rem;

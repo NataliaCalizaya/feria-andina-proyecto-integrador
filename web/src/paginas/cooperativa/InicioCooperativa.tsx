@@ -35,7 +35,7 @@ export function InicioCooperativa({ usuario }: InicioCooperativaProps) {
       <header className={estilos.encabezado}>
         <p className={estilos.sobreTitulo}>Panel de cooperativa</p>
         <h1 id="titulo-inicio-cooperativa" className={estilos.titulo}>
-          Tu cooperativa, <em>en orden</em>
+          Tu cooperativa, en orden
         </h1>
         <p className={estilos.descripcion}>
           Gestioná el catálogo, seguí los pedidos y revisá las ventas entregadas desde
@@ -50,7 +50,7 @@ export function InicioCooperativa({ usuario }: InicioCooperativaProps) {
             <h2 className={estilos.accesoTitulo}>{acceso.titulo}</h2>
             <p className={estilos.accesoDescripcion}>{acceso.descripcion}</p>
             <span className={estilos.accesoEnlace} aria-hidden="true">
-              Ir a la sección →
+              Ver sección
             </span>
           </a>
         ))}
@@ -59,10 +59,10 @@ export function InicioCooperativa({ usuario }: InicioCooperativaProps) {
       <aside className={estilos.nota} aria-label="Ayuda de stock">
         <p className={estilos.notaEtiqueta}>Recordatorio</p>
         <p className={estilos.notaTexto}>
-          Cada pedido confirmado descuenta stock de forma segura. Si un comprador pide
-          más unidades de las disponibles, la API responde con un conflicto y el pedido
-          no se descuenta. El precio de referencia se muestra en pesos argentinos, por
-          ejemplo {formatearMoneda(VALOR_PIEZA_EJEMPLO)}.
+          Al confirmarse un pedido, el stock se descuenta automáticamente. Si un
+          comprador solicita más unidades de las disponibles, el pedido no se
+          procesa y tu inventario queda intacto. Los precios se muestran en pesos
+          argentinos (por ejemplo, {formatearMoneda(VALOR_PIEZA_EJEMPLO)}).
         </p>
       </aside>
     </section>

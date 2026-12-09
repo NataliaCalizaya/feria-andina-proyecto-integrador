@@ -29,28 +29,28 @@
 :global(h1) {
   margin: 0;
   font-family: var(--fuente-titulos);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--interlineado-titulos);
 }
 
 :global(h2) {
   margin: 0;
   font-family: var(--fuente-titulos);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--interlineado-titulos);
 }
 
 :global(h3) {
   margin: 0;
   font-family: var(--fuente-titulos);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--interlineado-titulos);
 }
 
 :global(h4) {
   margin: 0;
   font-family: var(--fuente-titulos);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--interlineado-titulos);
 }
 

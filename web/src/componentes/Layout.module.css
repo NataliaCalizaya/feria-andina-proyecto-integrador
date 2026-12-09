@@ -5,6 +5,24 @@
   background-color: var(--color-fondo);
 }
 
+.paginaCompleta {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--color-fondo);
+}
+
+.contenidoCompleto {
+  flex: 1;
+  display: flex;
+  width: 100%;
+}
+
+.contenidoCompleto:focus {
+  outline: none;
+}
+
 .saltar {
   position: absolute;
   top: var(--espacio-2);

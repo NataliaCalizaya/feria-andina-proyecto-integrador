@@ -54,6 +54,17 @@
   gap: var(--espacio-3);
 }
 
+.botonFiltrar {
+  background-color: #2b2623;
+  border-color: #2b2623;
+  color: #ffffff;
+}
+
+.botonFiltrar:hover:not(:disabled) {
+  background-color: #1a1715;
+  border-color: #1a1715;
+}
+
 .totales {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

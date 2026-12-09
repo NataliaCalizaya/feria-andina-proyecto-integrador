@@ -78,7 +78,6 @@ export function App() {
   const restauracionIniciada = useRef(false);
   const tokenInicial = useRef<string | null>(leerToken());
 
-  // Restaura la sesión guardada una sola vez al iniciar la aplicación.
   useEffect(() => {
     if (restauracionIniciada.current) {
       return;
@@ -92,14 +91,12 @@ export function App() {
     }
   }, [dispatch]);
 
-  // Persiste el token mientras la sesión esté activa.
   useEffect(() => {
     if (token !== null && usuario !== null) {
       guardarToken(token);
     }
   }, [token, usuario]);
 
-  // Ante un 401 se limpia el token local y se vuelve al login.
   useEffect(() => {
     if (codigoAuth === 401) {
       borrarToken();
@@ -109,7 +106,6 @@ export function App() {
     }
   }, [codigoAuth]);
 
-  // Al iniciar sesión, resuelve la vista permitida para el rol y sincroniza el hash.
   useEffect(() => {
     if (usuario === null) {
       return;
@@ -122,7 +118,6 @@ export function App() {
     }
   }, [usuario]);
 
-  // Al cambiar de sección, el carrito lateral se cierra.
   useEffect(() => {
     setCarritoAbierto(false);
   }, [ruta.nombre]);
@@ -250,6 +245,7 @@ export function App() {
         cantidadCarrito={cantidadCarrito}
         onAbrirCarrito={() => setCarritoAbierto(true)}
         onCerrarSesion={manejarCerrarSesion}
+        pantallaCompleta={usuario === null && !restaurando}
       >
         {renderizarVista()}
       </Layout>

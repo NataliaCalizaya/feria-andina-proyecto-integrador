@@ -12,6 +12,7 @@ import {
 } from '../../src/auth/auth.middleware.js';
 import type {
   AuthRepository,
+  CrearUsuarioInput,
   UsuarioAutenticado,
   UsuarioConCredenciales,
 } from '../../src/auth/auth.types.js';
@@ -19,8 +20,13 @@ import type {
 const SECRETO_TEST = 'secreto-supertest-rf1';
 
 function crearRepositorioEnMemoria(
-  usuarios: UsuarioConCredenciales[],
+  usuariosIniciales: UsuarioConCredenciales[],
 ): AuthRepository {
+  const usuarios = usuariosIniciales.map((u) => ({ ...u }));
+  const cooperativas = new Map<string, number>([['Tejedoras del Valle', 1]]);
+  let siguienteUsuarioId = usuarios.length + 1;
+  let siguienteCoopId = 2;
+
   return {
     async buscarPorEmail(email: string): Promise<UsuarioConCredenciales | null> {
       return usuarios.find((u) => u.email === email) ?? null;
@@ -35,6 +41,34 @@ function crearRepositorioEnMemoria(
         email: encontrado.email,
         rol: encontrado.rol,
         cooperativaId: encontrado.cooperativaId,
+      };
+    },
+    async crearUsuario(datos: CrearUsuarioInput): Promise<UsuarioAutenticado> {
+      let cooperativaId: number | null = null;
+      if (datos.rol === 'cooperativa' && datos.nombreCooperativa) {
+        const existente = cooperativas.get(datos.nombreCooperativa);
+        if (existente !== undefined) {
+          cooperativaId = existente;
+        } else {
+          cooperativaId = siguienteCoopId++;
+          cooperativas.set(datos.nombreCooperativa, cooperativaId);
+        }
+      }
+
+      const nuevo: UsuarioConCredenciales = {
+        id: siguienteUsuarioId++,
+        email: datos.email,
+        passwordHash: datos.passwordHash,
+        rol: datos.rol,
+        cooperativaId,
+      };
+      usuarios.push(nuevo);
+
+      return {
+        id: nuevo.id,
+        email: nuevo.email,
+        rol: nuevo.rol,
+        cooperativaId: nuevo.cooperativaId,
       };
     },
   };
@@ -197,5 +231,76 @@ describe('RF1 · Autenticación y roles (/api/auth)', () => {
       .set('Authorization', `Bearer ${tokenCoop}`);
     expect(resPropiaCoop.status).toBe(200);
     expect(resPropiaCoop.body).toEqual({ ok: true });
+  });
+
+  it('POST /api/auth/registro crea un comprador nuevo (201) y permite iniciar sesión', async () => {
+    const res = await request(app).post('/api/auth/registro').send({
+      email: 'nuevo@feriaandina.org',
+      password: 'clave123',
+      rol: 'comprador',
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      token: expect.any(String),
+      usuario: {
+        id: 3,
+        email: 'nuevo@feriaandina.org',
+        rol: 'comprador',
+        cooperativaId: null,
+      },
+    });
+
+    const login = await request(app).post('/api/auth/login').send({
+      email: 'nuevo@feriaandina.org',
+      password: 'clave123',
+    });
+    expect(login.status).toBe(200);
+  });
+
+  it('POST /api/auth/registro crea una cooperativa nueva con su nombre (201)', async () => {
+    const res = await request(app).post('/api/auth/registro').send({
+      email: 'telar@feriaandina.org',
+      password: 'clave123',
+      rol: 'cooperativa',
+      nombreCooperativa: 'Telares de Tilcara',
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      token: expect.any(String),
+      usuario: {
+        id: 3,
+        email: 'telar@feriaandina.org',
+        rol: 'cooperativa',
+        cooperativaId: 2,
+      },
+    });
+  });
+
+  it('POST /api/auth/registro devuelve 400 ante datos inválidos y 409 ante email duplicado', async () => {
+    const resCorta = await request(app).post('/api/auth/registro').send({
+      email: 'otro@feriaandina.org',
+      password: '123',
+      rol: 'comprador',
+    });
+    expect(resCorta.status).toBe(400);
+    expect(resCorta.body).toEqual({ error: expect.any(String) });
+
+    const resSinCoop = await request(app).post('/api/auth/registro').send({
+      email: 'sincoop@feriaandina.org',
+      password: 'clave123',
+      rol: 'cooperativa',
+    });
+    expect(resSinCoop.status).toBe(400);
+    expect(resSinCoop.body).toEqual({ error: expect.any(String) });
+
+    const resDuplicado = await request(app).post('/api/auth/registro').send({
+      email: 'coop@feriaandina.org',
+      password: 'clave123',
+      rol: 'comprador',
+    });
+    expect(resDuplicado.status).toBe(409);
+    expect(resDuplicado.body).toEqual({ error: expect.any(String) });
   });
 });

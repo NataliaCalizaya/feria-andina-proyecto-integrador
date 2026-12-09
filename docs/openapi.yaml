@@ -65,6 +65,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
 
+  /api/auth/registro:
+    post:
+      tags: [Auth]
+      summary: Crea una cuenta nueva de comprador o cooperativa (RF1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosRegistroInput'
+      responses:
+        '201':
+          description: Usuario creado con sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaLogin'
+        '400':
+          description: Datos inválidos o contraseña menor a 6 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: Ya existe una cuenta registrada con ese email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
   /api/auth/me:
     get:
       tags: [Auth]
@@ -563,6 +593,27 @@ components:
         password:
           type: string
           example: coop1234
+
+    DatosRegistroInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: nuevo@feriaandina.org
+        password:
+          type: string
+          minLength: 6
+          example: clave123
+        rol:
+          $ref: '#/components/schemas/RolUsuario'
+        nombreCooperativa:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Obligatorio cuando rol es cooperativa
+          example: Telares de Tilcara
 
     UsuarioAutenticado:
       type: object
