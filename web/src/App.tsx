@@ -203,7 +203,7 @@ export function App() {
       case 'cooperativa-inicio':
         return (
           <RutaProtegida usuario={usuario} rol="cooperativa">
-            <InicioCooperativa usuario={usuario} />
+            <InicioCooperativa usuario={usuario} token={token} />
           </RutaProtegida>
         );
       case 'cooperativa-productos':

@@ -74,12 +74,13 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
     },
 
     async crear(datos: CrearProductoInput): Promise<Producto> {
+      const imagenUrl = datos.imagenUrl ?? null;
       const [resultado] = await db.execute<ResultSetHeader>(
         `
-          INSERT INTO productos (cooperativa_id, nombre, precio, stock)
-          VALUES (?, ?, ?, ?)
+          INSERT INTO productos (cooperativa_id, nombre, precio, stock, imagen_url)
+          VALUES (?, ?, ?, ?, ?)
         `,
-        [datos.cooperativaId, datos.nombre, datos.precio, datos.stock],
+        [datos.cooperativaId, datos.nombre, datos.precio, datos.stock, imagenUrl],
       );
 
       return {
@@ -88,7 +89,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
         nombre: datos.nombre,
         precio: datos.precio,
         stock: datos.stock,
-        imagenUrl: null,
+        imagenUrl,
       };
     },
 
@@ -97,7 +98,7 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
       datos: ActualizarProductoInput,
     ): Promise<Producto | null> {
       const asignaciones: string[] = [];
-      const valores: Array<string | number> = [];
+      const valores: Array<string | number | null> = [];
 
       if (datos.nombre !== undefined) {
         asignaciones.push('nombre = ?');
@@ -110,6 +111,10 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
       if (datos.stock !== undefined) {
         asignaciones.push('stock = ?');
         valores.push(datos.stock);
+      }
+      if (datos.imagenUrl !== undefined) {
+        asignaciones.push('imagen_url = ?');
+        valores.push(datos.imagenUrl);
       }
 
       if (asignaciones.length === 0) {

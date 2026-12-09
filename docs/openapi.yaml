@@ -194,6 +194,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorApi'
 
+  /api/productos/imagen:
+    post:
+      tags: [Productos]
+      summary: Sube una imagen JPG, PNG o WebP para un producto (RF2)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubirImagenProductoInput'
+      responses:
+        '201':
+          description: Imagen guardada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaImagenProducto'
+        '400':
+          description: Formato no permitido, archivo corrupto o tamaño mayor a 3 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Token ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: Solo una cooperativa puede subir imágenes de productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+
   /api/productos/{id}:
     patch:
       tags: [Productos]
@@ -694,6 +732,11 @@ components:
           type: integer
           minimum: 0
           example: 8
+        imagenUrl:
+          type: string
+          nullable: true
+          maxLength: 500
+          example: /api/uploads/productos/poncho.png
 
     ActualizarProductoInput:
       type: object
@@ -708,6 +751,29 @@ components:
         stock:
           type: integer
           minimum: 0
+        imagenUrl:
+          type: string
+          nullable: true
+          maxLength: 500
+
+    SubirImagenProductoInput:
+      type: object
+      required: [tipoMime, contenidoBase64]
+      properties:
+        tipoMime:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+        contenidoBase64:
+          type: string
+          description: Contenido binario de la imagen codificado en Base64 (máximo 3 MB)
+
+    RespuestaImagenProducto:
+      type: object
+      required: [imagenUrl]
+      properties:
+        imagenUrl:
+          type: string
+          example: /api/uploads/productos/9a6e8f2c-1234-4a5b-8c9d-0123456789ab.png
 
     RespuestaProductos:
       type: object

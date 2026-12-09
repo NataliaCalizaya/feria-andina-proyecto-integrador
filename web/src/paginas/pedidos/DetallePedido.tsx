@@ -96,7 +96,7 @@ export function DetallePedido({ token, pedidoId, rol }: DetallePedidoProps) {
       </a>
 
       <h1 id="titulo-detalle-pedido" className={estilos.titulo}>
-        Pedido <em>#{pedidoId}</em>
+        Pedido #{pedidoId}
       </h1>
 
       {cargando && <EstadoCarga mensaje="Cargando pedido..." />}

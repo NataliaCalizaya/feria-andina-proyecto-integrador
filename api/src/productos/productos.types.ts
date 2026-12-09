@@ -12,12 +12,14 @@ export interface CrearProductoInput {
   nombre: string;
   precio: number;
   stock: number;
+  imagenUrl?: string | null;
 }
 
 export interface ActualizarProductoInput {
   nombre?: string;
   precio?: number;
   stock?: number;
+  imagenUrl?: string | null;
 }
 
 export interface FiltroProductos {
@@ -39,6 +41,10 @@ export interface RespuestaProducto {
 export interface RespuestaEliminacion {
   eliminado: boolean;
   id: number;
+}
+
+export interface RespuestaImagenProducto {
+  imagenUrl: string;
 }
 
 export interface ProductosRepository {

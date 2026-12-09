@@ -140,6 +140,7 @@ Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `reci
 | 3 | [HU03 Armar y confirmar pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/3) | M | _Completar_ | 1 | En verificación |
 | 4 | [HU04 Cambiar estado del pedido](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/4) | S | _Completar_ | 2 | En verificación |
 | 5 | [HU05 Consultar panel de ventas](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/5) | L | _Completar_ | 2 | En verificación |
+| 6 | [Mejoras UI/UX](https://github.com/NataliaCalizaya/feria-andina-proyecto-integrador/issues/13) | M | Bruno | 2 | En revisión |
 
 ## Sprints
 - **Sprint 1** (del … al …): HU01, HU02 y HU03. Objetivo: un comprador inicia sesión y confirma un pedido con stock validado.
@@ -156,7 +157,7 @@ Resultado esperado: 20 productos; 9 pedidos `entregado`, 4 `preparado` y 1 `reci
 | Riesgo | Qué hacemos si pasa |
 |---|---|
 | Una historia se atrasa y bloquea a las que dependen de ella | La dividimos y entregamos primero la parte que desbloquea a las demás |
-| El panel de ventas (L) no entra en el Sprint 2 | Entregamos primero las ventas por producto y después el corte por mes |hazlo
+| El panel de ventas (L) no entra en el Sprint 2 | Entregamos primero las ventas por producto y después el corte por mes |
 | Dos pedidos simultáneos superan el stock | Validamos y descontamos en una misma transacción, y agregamos un test de concurrencia |
 | Una cooperativa accede a datos de otra | Frenamos el merge, corregimos y agregamos un test que reproduzca el caso |
 | La pantalla se ve mal en celular | Lo registramos como issue y no cerramos la historia hasta corregirlo |

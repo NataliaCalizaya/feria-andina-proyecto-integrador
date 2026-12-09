@@ -63,6 +63,88 @@
   font-size: var(--texto-lg);
 }
 
+.toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  max-width: min(400px, calc(100vw - 2rem));
+  padding: 0.875rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background-color: #141210;
+  color: #ffffff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  animation: entrarToast 200ms ease-out;
+}
+
+.toastIcono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.toastTexto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.toastCerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toastCerrar:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+@keyframes entrarToast {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 479px) {
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    max-width: none;
+  }
+}
+
 .listado {
   display: flex;
   flex-direction: column;
@@ -70,10 +152,89 @@
   min-width: 0;
 }
 
+.celdaProductoFila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.miniatura {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--color-superficie-alt);
+}
+
 .celdaProducto {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-1);
+}
+
+.campoArchivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.etiquetaArchivo {
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.entradaArchivo {
+  width: 100%;
+  padding: var(--espacio-2);
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: 6px;
+  background-color: var(--color-fondo);
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+}
+
+.ayudaArchivo {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.previaCaja {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2);
+  border: var(--borde-fino);
+  border-radius: 6px;
+  background-color: var(--color-fondo);
+}
+
+.previaImagen {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.previaMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.previaNombre {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .nombreProducto {

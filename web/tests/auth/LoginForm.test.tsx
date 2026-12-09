@@ -32,7 +32,20 @@ describe('RF1 · Pantalla de login y sesión', () => {
   it('inicia sesión como cooperativa, redirige a su panel y permite cerrar sesión', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(sesionCooperativa());
+      .mockResolvedValueOnce(sesionCooperativa())
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 50 }))
+      .mockResolvedValueOnce(respuestaJson({ pedidos: [], pagina: 1, limite: 20 }))
+      .mockResolvedValueOnce(
+        respuestaJson({
+          resumen: {
+            mesFiltro: null,
+            totalUnidades: 0,
+            totalMonto: 0,
+            porProducto: [],
+            porMes: [],
+          },
+        }),
+      );
 
     renderizarApp();
     completarCredenciales('coop@feriaandina.org', 'coop1234');
@@ -53,7 +66,7 @@ describe('RF1 · Pantalla de login y sesión', () => {
     ).toBeInTheDocument();
     expect(window.location.hash).toBe('#/login');
     expect(window.localStorage.getItem('feria-andina.token')).toBeNull();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
 
   it('inicia sesión como comprador y redirige al catálogo', async () => {
@@ -110,16 +123,31 @@ describe('RF1 · Pantalla de login y sesión', () => {
 
   it('restaura la sesión guardada validando el token contra /api/auth/me', async () => {
     window.localStorage.setItem('feria-andina.token', 'token-guardado');
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      respuestaJson({
-        usuario: {
-          id: 1,
-          email: 'coop@feriaandina.org',
-          rol: 'cooperativa',
-          cooperativaId: 1,
-        },
-      }),
-    );
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        respuestaJson({
+          usuario: {
+            id: 1,
+            email: 'coop@feriaandina.org',
+            rol: 'cooperativa',
+            cooperativaId: 1,
+          },
+        }),
+      )
+      .mockResolvedValueOnce(respuestaJson({ productos: [], pagina: 1, limite: 50 }))
+      .mockResolvedValueOnce(respuestaJson({ pedidos: [], pagina: 1, limite: 20 }))
+      .mockResolvedValueOnce(
+        respuestaJson({
+          resumen: {
+            mesFiltro: null,
+            totalUnidades: 0,
+            totalMonto: 0,
+            porProducto: [],
+            porMes: [],
+          },
+        }),
+      );
 
     renderizarApp();
 
