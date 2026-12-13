@@ -248,3 +248,28 @@
     transform: none;
   }
 }
+
+.barraBusqueda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  width: 100%;
+  padding: var(--espacio-4);
+  border: var(--borde-fino);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+}
+
+.accionesBusqueda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .accionesBusqueda {
+    flex-direction: row;
+    width: auto;
+  }
+}

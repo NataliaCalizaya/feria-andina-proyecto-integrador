@@ -164,6 +164,12 @@ paths:
           schema:
             type: integer
             minimum: 1
+        - name: buscar
+          in: query
+          description: Filtro opcional por coincidencia parcial en el nombre del producto
+          schema:
+            type: string
+            maxLength: 150
       responses:
         '200':
           description: Listado de productos

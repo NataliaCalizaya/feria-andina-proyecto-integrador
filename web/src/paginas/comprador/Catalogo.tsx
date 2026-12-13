@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import imagenBannerAndino from '../../assets/catalogo-banner-andino.jpg';
 import { solicitarApi } from '../../api/cliente';
 import { Banner } from '../../componentes/Banner';
 import { Boton } from '../../componentes/Boton';
+import { Campo } from '../../componentes/Campo';
 import { EstadoCarga, EstadoVacio } from '../../componentes/EstadoVacio';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
 import { ImagenProducto } from '../../componentes/ImagenProducto';
@@ -41,6 +42,8 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
   const [cooperativaSeleccionada, setCooperativaSeleccionada] = useState<number | null>(
     null,
   );
+  const [busqueda, setBusqueda] = useState('');
+  const [busquedaActiva, setBusquedaActiva] = useState('');
 
   useEffect(() => {
     void dispatch(listarProductos({ token, pagina: 1, limite: LIMITE_CATALOGO }));
@@ -78,6 +81,7 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
         pagina: 1,
         limite: LIMITE_CATALOGO,
         ...(cooperativaId !== null ? { cooperativaId } : {}),
+        ...(busquedaActiva !== '' ? { buscar: busquedaActiva } : {}),
       }),
     );
   }
@@ -88,6 +92,39 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
         token,
         pagina: nuevaPagina,
         limite,
+        ...(cooperativaSeleccionada !== null
+          ? { cooperativaId: cooperativaSeleccionada }
+          : {}),
+        ...(busquedaActiva !== '' ? { buscar: busquedaActiva } : {}),
+      }),
+    );
+  }
+
+  function manejarBusqueda(evento: FormEvent<HTMLFormElement>): void {
+    evento.preventDefault();
+    const termino = busqueda.trim();
+    setBusquedaActiva(termino);
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: 1,
+        limite: LIMITE_CATALOGO,
+        ...(cooperativaSeleccionada !== null
+          ? { cooperativaId: cooperativaSeleccionada }
+          : {}),
+        ...(termino !== '' ? { buscar: termino } : {}),
+      }),
+    );
+  }
+
+  function limpiarBusqueda(): void {
+    setBusqueda('');
+    setBusquedaActiva('');
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: 1,
+        limite: LIMITE_CATALOGO,
         ...(cooperativaSeleccionada !== null
           ? { cooperativaId: cooperativaSeleccionada }
           : {}),
@@ -179,6 +216,37 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
         </section>
       )}
 
+      <form
+        className={estilos.barraBusqueda}
+        onSubmit={manejarBusqueda}
+        role="search"
+        aria-label="Buscar productos del catálogo"
+      >
+        <Campo
+          id="buscar-catalogo"
+          etiqueta="Buscar producto"
+          valor={busqueda}
+          alCambiar={setBusqueda}
+          placeholder="Ej: Poncho, cerámica..."
+          deshabilitado={cargando}
+        />
+        <div className={estilos.accionesBusqueda}>
+          <Boton type="submit" disabled={cargando} anchoCompleto>
+            Buscar
+          </Boton>
+          {busquedaActiva !== '' && (
+            <Boton
+              variante="secundario"
+              onClick={limpiarBusqueda}
+              disabled={cargando}
+              anchoCompleto
+            >
+              Limpiar búsqueda
+            </Boton>
+          )}
+        </div>
+      </form>
+
       {error !== null && (
         <MensajeError variante={varianteDesdeCodigo(codigoError)} mensaje={error}>
           <Boton
@@ -195,14 +263,24 @@ export function Catalogo({ token, onAbrirCarrito }: CatalogoProps) {
 
       {!cargando && error === null && items.length === 0 && (
         <EstadoVacio
-          titulo="No hay productos disponibles"
+          titulo={
+            busquedaActiva !== ''
+              ? 'No se encontró el producto'
+              : 'No hay productos disponibles'
+          }
           descripcion={
-            cooperativaSeleccionada !== null
-              ? 'Esta cooperativa todavía no publicó productos. Probá seleccionando otra.'
-              : 'Todavía ninguna cooperativa publicó piezas en el catálogo. Volvé a intentar más tarde.'
+            busquedaActiva !== ''
+              ? `No encontramos productos que coincidan con "${busquedaActiva}".`
+              : cooperativaSeleccionada !== null
+                ? 'Esta cooperativa todavía no publicó productos. Probá seleccionando otra.'
+                : 'Todavía ninguna cooperativa publicó piezas en el catálogo. Volvé a intentar más tarde.'
           }
           accion={
-            cooperativaSeleccionada !== null ? (
+            busquedaActiva !== '' ? (
+              <Boton variante="secundario" onClick={limpiarBusqueda}>
+                Limpiar búsqueda
+              </Boton>
+            ) : cooperativaSeleccionada !== null ? (
               <Boton
                 variante="secundario"
                 onClick={() => seleccionarCooperativa(null)}

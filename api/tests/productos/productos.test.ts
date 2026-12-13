@@ -27,10 +27,18 @@ function crearRepositorioProductosEnMemoria(
 
   return {
     async listar(filtro: FiltroProductos): Promise<Producto[]> {
-      const filtrados =
+      let filtrados =
         filtro.cooperativaId !== undefined
           ? items.filter((p) => p.cooperativaId === filtro.cooperativaId)
           : items;
+
+      if (filtro.buscar !== undefined) {
+        const termino = filtro.buscar.toLowerCase();
+        filtrados = filtrados.filter((p) =>
+          p.nombre.toLowerCase().includes(termino),
+        );
+      }
+
       const ordenados = [...filtrados].sort((a, b) => a.id - b.id);
       const inicio = (filtro.pagina - 1) * filtro.limite;
       return ordenados.slice(inicio, inicio + filtro.limite);
@@ -355,5 +363,26 @@ describe('RF2 · ABM de productos y stock (/api/productos)', () => {
     expect(resCoopAislada.status).toBe(200);
     expect(resCoopAislada.body.productos).toHaveLength(1);
     expect(resCoopAislada.body.productos[0].cooperativaId).toBe(1);
+  });
+
+  it('GET /api/productos?buscar= filtra por nombre manteniendo aislamiento por cooperativa', async () => {
+    const resComprador = await request(app)
+      .get('/api/productos?buscar=mate')
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resComprador.status).toBe(200);
+    expect(resComprador.body.productos).toHaveLength(1);
+    expect(resComprador.body.productos[0].nombre).toBe('Mate de cerámica');
+
+    // Cooperativa 1 busca "mate" (pertenece a Coop 2) y no debe verlo.
+    const resCoop1Ajeno = await request(app)
+      .get('/api/productos?buscar=mate')
+      .set('Authorization', `Bearer ${tokenCoop1}`);
+    expect(resCoop1Ajeno.status).toBe(200);
+    expect(resCoop1Ajeno.body.productos).toHaveLength(0);
+
+    const resLargo = await request(app)
+      .get(`/api/productos?buscar=${'a'.repeat(151)}`)
+      .set('Authorization', `Bearer ${tokenComprador}`);
+    expect(resLargo.status).toBe(400);
   });
 });

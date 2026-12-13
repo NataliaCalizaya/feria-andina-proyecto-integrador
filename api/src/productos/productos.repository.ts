@@ -31,29 +31,32 @@ export function crearProductosRepositoryMySql(db: Pool): ProductosRepository {
   return {
     async listar(filtro: FiltroProductos): Promise<Producto[]> {
       const offset = (filtro.pagina - 1) * filtro.limite;
+      const condiciones: string[] = [];
+      const parametros: Array<string | number> = [];
 
       if (filtro.cooperativaId !== undefined) {
-        const [filas] = await db.query<FilaProducto[]>(
-          `
-            SELECT id, cooperativa_id, nombre, precio, stock, imagen_url
-            FROM productos
-            WHERE cooperativa_id = ?
-            ORDER BY id ASC
-            LIMIT ? OFFSET ?
-          `,
-          [filtro.cooperativaId, filtro.limite, offset],
-        );
-        return filas.map(mapearProducto);
+        condiciones.push('cooperativa_id = ?');
+        parametros.push(filtro.cooperativaId);
       }
+
+      if (filtro.buscar !== undefined) {
+        const terminoEscapado = filtro.buscar.replace(/[%_\\]/g, '\\$&');
+        condiciones.push('nombre LIKE ?');
+        parametros.push(`%${terminoEscapado}%`);
+      }
+
+      const clausulaWhere =
+        condiciones.length > 0 ? `WHERE ${condiciones.join(' AND ')}` : '';
 
       const [filas] = await db.query<FilaProducto[]>(
         `
           SELECT id, cooperativa_id, nombre, precio, stock, imagen_url
           FROM productos
+          ${clausulaWhere}
           ORDER BY id ASC
           LIMIT ? OFFSET ?
         `,
-        [filtro.limite, offset],
+        [...parametros, filtro.limite, offset],
       );
       return filas.map(mapearProducto);
     },

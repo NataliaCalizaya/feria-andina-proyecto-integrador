@@ -116,6 +116,8 @@ export function Productos({ token }: ProductosProps) {
   const [borrador, setBorrador] = useState<BorradorProducto>(BORRADOR_VACIO);
   const [imagenPendiente, setImagenPendiente] = useState<ImagenPendiente | null>(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
+  const [busquedaActiva, setBusquedaActiva] = useState('');
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const [productoAEliminar, setProductoAEliminar] = useState<Producto | null>(null);
@@ -149,7 +151,34 @@ export function Productos({ token }: ProductosProps) {
   const mensajeFormulario = errorLocal ?? errorFormulario;
 
   function irAPagina(nuevaPagina: number): void {
-    void dispatch(listarProductos({ token, pagina: nuevaPagina, limite }));
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: nuevaPagina,
+        limite,
+        ...(busquedaActiva !== '' ? { buscar: busquedaActiva } : {}),
+      }),
+    );
+  }
+
+  function manejarBusqueda(evento: FormEvent<HTMLFormElement>): void {
+    evento.preventDefault();
+    const termino = busqueda.trim();
+    setBusquedaActiva(termino);
+    void dispatch(
+      listarProductos({
+        token,
+        pagina: 1,
+        limite,
+        ...(termino !== '' ? { buscar: termino } : {}),
+      }),
+    );
+  }
+
+  function limpiarBusqueda(): void {
+    setBusqueda('');
+    setBusquedaActiva('');
+    void dispatch(listarProductos({ token, pagina: 1, limite }));
   }
 
   function limpiarBorrador(): void {
@@ -504,6 +533,37 @@ export function Productos({ token }: ProductosProps) {
         </form>
 
         <div className={estilos.listado}>
+          <form
+            className={estilos.barraBusqueda}
+            onSubmit={manejarBusqueda}
+            role="search"
+            aria-label="Buscar en mis productos"
+          >
+            <Campo
+              id="buscar-productos"
+              etiqueta="Buscar por nombre"
+              valor={busqueda}
+              alCambiar={setBusqueda}
+              placeholder="Ej: Poncho, mate..."
+              deshabilitado={cargando}
+            />
+            <div className={estilos.accionesBusqueda}>
+              <Boton type="submit" disabled={cargando} anchoCompleto>
+                Buscar
+              </Boton>
+              {busquedaActiva !== '' && (
+                <Boton
+                  variante="secundario"
+                  onClick={limpiarBusqueda}
+                  disabled={cargando}
+                  anchoCompleto
+                >
+                  Limpiar búsqueda
+                </Boton>
+              )}
+            </div>
+          </form>
+
           {error !== null && (
             <MensajeError variante={varianteDesdeCodigo(codigoError)} mensaje={error}>
               <Boton
@@ -520,8 +580,23 @@ export function Productos({ token }: ProductosProps) {
 
           {!cargando && error === null && items.length === 0 && (
             <EstadoVacio
-              titulo="Todavía no cargaste productos."
-              descripcion="Usá el formulario para agregar tu primera pieza al catálogo y empezar a recibir pedidos."
+              titulo={
+                busquedaActiva !== ''
+                  ? 'No se encontró el producto'
+                  : 'Todavía no cargaste productos.'
+              }
+              descripcion={
+                busquedaActiva !== ''
+                  ? `No encontramos productos que coincidan con "${busquedaActiva}".`
+                  : 'Usá el formulario para agregar tu primera pieza al catálogo y empezar a recibir pedidos.'
+              }
+              accion={
+                busquedaActiva !== '' ? (
+                  <Boton variante="secundario" onClick={limpiarBusqueda}>
+                    Limpiar búsqueda
+                  </Boton>
+                ) : undefined
+              }
             />
           )}
 

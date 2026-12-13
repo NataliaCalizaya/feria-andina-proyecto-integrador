@@ -265,4 +265,76 @@ describe('RF2 · Panel de productos y stock', () => {
       '/api/uploads/productos/poncho-demo.png',
     );
   });
+
+  it('permite buscar por nombre y muestra "No se encontró el producto" si no hay coincidencias', async () => {
+    abrirPanelDeProductos();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(sesionCooperativa())
+      .mockResolvedValueOnce(
+        respuestaJson({
+          productos: [
+            {
+              id: 1,
+              cooperativaId: 1,
+              nombre: 'Poncho de llama',
+              precio: 85000,
+              stock: 8,
+              imagenUrl: null,
+            },
+          ],
+          pagina: 1,
+          limite: 20,
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson({ productos: [], pagina: 1, limite: 20 }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson({
+          productos: [
+            {
+              id: 1,
+              cooperativaId: 1,
+              nombre: 'Poncho de llama',
+              precio: 85000,
+              stock: 8,
+              imagenUrl: null,
+            },
+          ],
+          pagina: 1,
+          limite: 20,
+        }),
+      );
+
+    renderizarApp();
+    completarCredenciales('coop@feriaandina.org', 'coop1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Buscar por nombre'), {
+      target: { value: 'inexistente' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('No se encontró el producto')).toBeInTheDocument();
+    });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/productos?pagina=1&limite=20&buscar=inexistente',
+      expect.anything(),
+    );
+
+    const botonesLimpiar = screen.getAllByRole('button', {
+      name: 'Limpiar búsqueda',
+    });
+    fireEvent.click(botonesLimpiar[0]!);
+
+    await waitFor(() => {
+      expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
+    });
+  });
 });
