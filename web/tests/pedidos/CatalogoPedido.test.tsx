@@ -308,4 +308,57 @@ describe('RF3 · Armado y confirmación de pedidos (comprador)', () => {
       expect.anything(),
     );
   });
+
+  it('permite buscar productos por nombre en el catálogo y muestra mensaje si no hay resultados', async () => {
+    abrirCatalogo();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url === '/api/auth/login') {
+          return sesionComprador();
+        }
+        if (url === '/api/cooperativas') {
+          return respuestaJson({ cooperativas: [] });
+        }
+        if (url.includes('buscar=inexistente')) {
+          return respuestaJson({ productos: [], pagina: 1, limite: 12 });
+        }
+        return respuestaJson({
+          productos: [
+            {
+              id: 1,
+              cooperativaId: 1,
+              nombre: 'Poncho de llama',
+              precio: 85000,
+              stock: 5,
+              imagenUrl: null,
+            },
+          ],
+          pagina: 1,
+          limite: 12,
+        });
+      });
+
+    renderizarApp();
+    completarCredenciales('comprador@feriaandina.org', 'compra1234');
+    enviarLogin();
+
+    await waitFor(() => {
+      expect(screen.getByText('Poncho de llama')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Buscar producto'), {
+      target: { value: 'inexistente' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('No se encontró el producto')).toBeInTheDocument();
+    });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/productos?pagina=1&limite=12&buscar=inexistente',
+      expect.anything(),
+    );
+  });
 });

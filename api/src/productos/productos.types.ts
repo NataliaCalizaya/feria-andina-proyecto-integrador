@@ -24,6 +24,7 @@ export interface ActualizarProductoInput {
 
 export interface FiltroProductos {
   cooperativaId?: number;
+  buscar?: string;
   pagina: number;
   limite: number;
 }
