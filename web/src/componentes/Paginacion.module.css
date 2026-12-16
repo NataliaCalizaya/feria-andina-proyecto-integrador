@@ -13,4 +13,17 @@
   letter-spacing: var(--tracking-etiqueta);
   text-transform: uppercase;
   color: var(--color-texto-secundario);
+  text-align: center;
+}
+
+@media (max-width: 479px) {
+  .paginacion {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espacio-3);
+  }
+
+  .paginacion > button {
+    width: 100%;
+  }
 }
