@@ -235,9 +235,26 @@
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 539px) {
   .barra {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'marca'
+      'cuenta'
+      'navegacion';
     padding: 0.65rem var(--padding-lateral);
+    row-gap: 0.6rem;
+  }
+
+  .cuenta {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .botonCarrito,
+  .botonSalir {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .navegacion {

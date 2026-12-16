@@ -12,8 +12,9 @@ Aplicación full-stack para gestión de catálogo, stock, pedidos y ventas de la
 ```text
 Feria-Andina-Integrador/
 ├── .github/workflows/ci.yml     # Pipeline de build y tests para api/ y web/
-├── docker-compose.yml           # Servicio MySQL 8.4 con esquema, seed inicial y datos demo
+├── docker-compose.yml           # Servicios Docker: MySQL 8.4 + API (Express) + Web (Nginx)
 ├── api/                         # API REST Express + MySQL
+│   ├── Dockerfile               # Imagen Node 22 para la API
 │   ├── sql/
 │   │   ├── 01-schema.sql        # Tablas InnoDB del MVP (RF1–RF5)
 │   │   ├── 02-seed.sql          # Datos y usuarios demo para desarrollo local
@@ -29,6 +30,8 @@ Feria-Andina-Integrador/
 │   │   └── middlewares/         # Manejo global de errores { error }
 │   └── tests/                   # Pruebas unitarias, Supertest y concurrencia
 ├── web/                         # Front-end React + Redux Toolkit
+│   ├── Dockerfile               # Build multi-stage (Vite + Nginx 1.27)
+│   ├── nginx.conf               # Proxy /api -> api:3001 y fallback SPA
 │   ├── src/
 │   │   ├── store.ts             # Store de Redux Toolkit (app + auth + productos + pedidos + ventas)
 │   │   ├── hooks.ts             # Hooks tipados (useAppDispatch / useAppSelector)
@@ -57,17 +60,25 @@ Feria-Andina-Integrador/
    cp .env.example .env
    ```
 
-2. Levantar **MySQL 8.4** con Docker Compose (crea el esquema `api/sql/01-schema.sql`, el seed `api/sql/02-seed.sql` y los datos demo `api/sql/03-demo.sql` al inicializar el volumen):
+2. **Opción recomendada — Levantar todo en Docker** (**MySQL 8.4** + **API** + **Web**):
    ```bash
-   docker compose up -d --wait
+   docker compose up -d --build --wait
    ```
-   Para reiniciar la base desde cero (borrando el volumen):
-   ```bash
-   docker compose down -v
-   docker compose up -d --wait
-   ```
+   - Aplicación web (Nginx): `http://localhost:5173` (configurable con `WEB_PORT` en `.env`).
+   - API REST: `http://localhost:3001/api/health` (configurable con `PORT` en `.env`).
+   - MySQL 8.4: `localhost:3306` (configurable con `DB_PORT` en `.env`; dentro de la red Docker la API conecta siempre a `mysql:3306`).
+   - Para reiniciar la base desde cero (borrando los volúmenes):
+     ```bash
+     docker compose down -v
+     docker compose up -d --build --wait
+     ```
 
-3. Instalar dependencias, compilar y correr tests del **back-end (`api/`)**:
+3. **Desarrollo local (sin containerizar `api/` ni `web/`)**:
+   Si querés levantar solo MySQL en Docker y correr `api/` y `web/` con recarga en vivo:
+   ```bash
+   docker compose up -d --wait mysql
+   ```
+   Luego instalá dependencias, compilá y corré tests del **back-end (`api/`)**:
    ```bash
    npm --prefix api install
    npm --prefix api run build

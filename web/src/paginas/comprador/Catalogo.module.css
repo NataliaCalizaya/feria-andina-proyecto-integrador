@@ -242,7 +242,7 @@
   }
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 639px) {
   .accion {
     opacity: 1;
     transform: none;
